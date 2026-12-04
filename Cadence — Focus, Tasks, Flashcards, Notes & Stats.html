@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cadence" />
+  <title>Cadence — Focus, Tasks, Flashcards, Notes &amp; Stats</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .ambient-bg {
+      background-image:
+        radial-gradient(at 15% 15%, rgba(13, 148, 136, 0.10) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(217, 119, 6, 0.08) 0px, transparent 50%);
+    }
+    .dark .ambient-bg {
+      background-image:
+        radial-gradient(at 15% 10%, rgba(20, 184, 166, 0.14) 0px, transparent 48%),
+        radial-gradient(at 85% 90%, rgba(245, 158, 11, 0.08) 0px, transparent 48%);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* 3D Flashcard Flip */
+    .card-scene {
+      perspective: 1100px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 196px;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen ambient-bg bg-[#F3F5F7] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col items-center justify-center p-3 sm:p-5">
+  <main class="w-full max-w-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] border border-white/80 dark:border-zinc-800/90 overflow-hidden flex flex-col transition-colors duration-300">
+    <!-- Elevated Brand Header -->
+    <header class="px-5 sm:px-7 py-4 bg-gradient-to-b from-teal-50/50 via-white/40 to-transparent dark:from-teal-950/25 dark:via-zinc-900/40 dark:to-transparent border-b border-zinc-100/90 dark:border-zinc-800/80 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Prominent Custom Cadence Emblem -->
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-900 dark:from-teal-400 dark:via-teal-500 dark:to-teal-700 text-white dark:text-zinc-950 flex items-center justify-center shadow-lg shadow-teal-700/25 dark:shadow-teal-500/20 ring-1 ring-white/25 shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="2.2" stroke-dasharray="44 16" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="3.2" fill="currentColor" />
+            <path d="M14 6.5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="20.8" cy="8.2" r="1.5" fill="currentColor" opacity="0.85" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-none truncate">
+            Cadence
+          </h1>
+          <p class="text-[10px] font-semibold tracking-[0.15em] uppercase text-teal-700/80 dark:text-teal-400/80 mt-1 truncate">
+            Focus · Tasks · Recall
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Mini Timer Pill -->
+        <span
+          id="mini-timer-pill"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 tabular-nums"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400 animate-pulse"></span>
+          <span id="mini-timer-text">25:00</span>
+        </span>
+
+        <!-- Completed Sessions Counter -->
+        <span
+          id="session-badge"
+          class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100/90 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/70 dark:border-zinc-700/70"
+        >
+          0 sessions
+        </span>
+
+        <!-- Install App Button -->
+        <button
+          id="install-app-btn"
+          type="button"
+          title="Install Cadence App"
+          class="h-9 px-2.5 rounded-xl border border-teal-200/90 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          aria-label="Switch to dark mode"
+          title="Switch to dark mode"
+          class="w-9 h-9 rounded-xl border border-zinc-200/90 dark:border-zinc-700/90 bg-white dark:bg-zinc-800/90 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 shadow-sm flex items-center justify-center transition-all cursor-pointer"
+        >
+          <svg id="icon-moon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- In-Page Notification Toast -->
+    <div
+      id="app-toast"
+      class="hidden mx-5 sm:mx-7 mt-3 px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800/80 text-teal-900 dark:text-teal-200 text-xs font-medium text-center"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- Main Workspace Content -->
+    <div class="px-5 sm:px-7 py-5 flex-1">
+      <!-- VIEW 1: STUDY TIMER -->
+      <section id="timer-section" aria-label="Study Timer">
+        <!-- Mode Switcher (Focus vs Break) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-zinc-100/90 dark:bg-zinc-800/80 rounded-2xl mb-4" role="tablist" aria-label="Timer mode">
+          <button
+            id="focus-mode-btn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-zinc-900 text-teal-800 dark:text-teal-300 shadow-sm cursor-pointer"
+          >
+            Focus (25m)
+          </button>
+          <button
+            id="break-mode-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="py-2 px-3 rounded-xl text-sm font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+          >
+            Break (5m)
+          </button>
+        </div>
+
+        <!-- Task-Linked Focus Bar -->
+        <div id="pinned-task-bar" class="mb-4">
+          <div
+            id="pinned-task-active"
+            class="hidden flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/70"
+          >
+            <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+              <input
+                id="pinned-task-checkbox"
+                type="checkbox"
+                class="w-4 h-4 rounded border-teal-400 accent-teal-700 dark:accent-teal-400 cursor-pointer shrink-0"
+              />
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 shrink-0">Goal</span>
+              <span id="pinned-task-text" class="text-xs font-medium text-zinc-800 dark:text-zinc-100 truncate"></span>
+            </label>
+            <button
+              id="unpin-task-btn"
+              type="button"
+              aria-label="Unpin focus task"
+              class="w-6 h-6 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-white/70 dark:hover:bg-zinc-800 text-sm transition-colors cursor-pointer shrink-0"
+            >
+              ×
+            </button>
+          </div>
+
+          <div id="pinned-task-picker" class="flex items-center gap-2">
+            <label for="pin-task-select" class="sr-only">Pin a task to focus on</label>
+            <select
+              id="pin-task-select"
+              class="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-800/60 text-zinc-600 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-teal-600 cursor-pointer"
+            >
+              <option value="">Pin a task from To-Do for this session...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Circular Timer Display with Ambient Halo -->
+        <div class="relative flex items-center justify-center mb-4">
+          <div class="absolute w-44 h-44 rounded-full bg-teal-500/[0.06] dark:bg-teal-400/[0.06] blur-2xl pointer-events-none" aria-hidden="true"></div>
+          <svg class="relative w-44 h-44 drop-shadow-sm" viewBox="0 0 220 220" aria-hidden="true">
+            <circle
+              id="progress-track"
+              cx="110"
+              cy="110"
+              r="96"
+              fill="none"
+              stroke="#e4e4e7"
+              stroke-width="9"
+            />
+            <circle
+              id="progress-ring"
+              class="progress-ring-circle"
+              cx="110"
+              cy="110"
+              r="96"
+              fill="none"
+              stroke="#0f766e"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-dasharray="603.19"
+              stroke-dashoffset="0"
+            />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span id="timer-display" class="font-display text-4xl sm:text-[42px] font-extrabold tabular-nums tracking-tight text-zinc-900 dark:text-white">
+              25:00
+            </span>
+            <span id="timer-status" class="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500 mt-1.5">
+              Ready to focus
+            </span>
+          </div>
+        </div>
+
+        <!-- Completion Banner -->
+        <div
+          id="status-banner"
+          class="hidden mb-4 px-4 py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-teal-900 dark:text-teal-200 text-xs font-medium text-center"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <!-- Primary Controls -->
+        <div class="flex items-center gap-3 mb-4">
+          <button
+            id="start-pause-btn"
+            type="button"
+            class="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-800 hover:to-teal-700 dark:from-teal-400 dark:to-teal-500 dark:hover:from-teal-300 dark:hover:to-teal-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-md shadow-teal-700/20 dark:shadow-teal-500/15 transition-all cursor-pointer"
+          >
+            Start Focus
+          </button>
+          <button
+            id="reset-btn"
+            type="button"
+            class="py-3 px-5 rounded-2xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 active:scale-[0.99] text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-all cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+
+        <!-- Duration Customizer -->
+        <div class="pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80 mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span id="duration-label" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Focus Length
+            </span>
+            <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Space to start/pause</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="preset-buttons" class="flex items-center gap-1.5"></div>
+
+            <form id="custom-duration-form" class="flex items-center gap-1.5 ml-auto">
+              <label for="custom-minutes-input" class="sr-only">Custom minutes</label>
+              <input
+                id="custom-minutes-input"
+                type="number"
+                min="1"
+                max="180"
+                value="25"
+                class="w-18 px-2.5 py-1 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 tabular-nums"
+                placeholder="Mins"
+              />
+              <button
+                id="apply-duration-btn"
+                type="submit"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 transition-colors cursor-pointer"
+              >
+                Set
+              </button>
+            </form>
+          </div>
+          <p id="duration-error" class="hidden mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"></p>
+        </div>
+
+        <!-- Built-In Ambient Soundscapes -->
+        <div class="pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Ambient Sound
+            </span>
+            <div class="flex items-center gap-2">
+              <label for="sound-volume-slider" class="text-[11px] text-zinc-400 dark:text-zinc-500">Vol</label>
+              <input
+                id="sound-volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="35"
+                class="w-20 accent-teal-700 dark:accent-teal-400 cursor-pointer"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Ambient soundscape">
+            <button id="sound-off-btn" type="button" class="py-1.5 px-2 rounded-xl text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-700 cursor-pointer">Off</button>
+            <button id="sound-brown-btn" type="button" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">Brown</button>
+            <button id="sound-rain-btn" type="button" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">Rain</button>
+            <button id="sound-drone-btn" type="button" class="py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer">Drone</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SIMPLE TO-DO LIST -->
+      <section id="todo-section" class="hidden" aria-label="To-Do List">
+        <form id="todo-form" class="flex items-center gap-2 mb-5">
+          <label for="todo-input" class="sr-only">Add a study task</label>
+          <input
+            id="todo-input"
+            type="text"
+            maxlength="120"
+            placeholder="Add a study task (e.g., Read Chapter 4)..."
+            class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+          />
+          <button
+            id="add-todo-btn"
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-all cursor-pointer"
+          >
+            Add
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-1" role="group" aria-label="Filter tasks">
+            <button
+              id="filter-all-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 cursor-pointer"
+            >
+              All
+            </button>
+            <button
+              id="filter-active-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              Active
+            </button>
+            <button
+              id="filter-done-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+          <button
+            id="clear-completed-btn"
+            type="button"
+            class="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+          >
+            Clear done
+          </button>
+        </div>
+
+        <ul id="todo-list" class="space-y-2 mb-4"></ul>
+
+        <div
+          id="todo-empty"
+          class="hidden py-8 px-4 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-800/40"
+        >
+          <p id="todo-empty-text" class="text-sm text-zinc-500 dark:text-zinc-400">No tasks yet. Add one above to get started!</p>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span id="todo-summary">2 tasks remaining</span>
+          <span>Pin a task to link it to Timer</span>
+        </div>
+      </section>
+
+      <!-- VIEW 3: FLASHCARD DECK WITH SMART MASTERY -->
+      <section id="cards-section" class="hidden" aria-label="Flashcard Deck">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="card-position" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Card 1 of 3
+            </span>
+            <span
+              id="mastery-badge"
+              class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70"
+            >
+              0% mastered
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="deck-filter-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+            >
+              All Cards
+            </button>
+            <button
+              id="shuffle-cards-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+            >
+              Shuffle
+            </button>
+            <button
+              id="delete-card-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div id="card-stage">
+          <div
+            id="flashcard-clickable"
+            role="button"
+            tabindex="0"
+            aria-label="Flip flashcard"
+            class="card-scene mb-3.5 cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-teal-600 rounded-2xl"
+          >
+            <div id="flashcard-inner" class="card-inner">
+              <div class="card-face rounded-2xl border border-zinc-200/90 dark:border-zinc-700 bg-gradient-to-br from-white to-zinc-50 dark:from-zinc-800/90 dark:to-zinc-900 p-5 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-700 dark:text-teal-400">
+                    Question
+                  </span>
+                  <span id="card-status-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                    Learning
+                  </span>
+                </div>
+                <p id="card-front-text" class="font-display text-base sm:text-lg font-bold text-zinc-900 dark:text-white text-center my-4 leading-snug"></p>
+                <span class="text-xs text-zinc-400 dark:text-zinc-500 text-center">Click or press Space to reveal answer</span>
+              </div>
+
+              <div class="card-face card-back rounded-2xl border border-teal-200 dark:border-teal-800 bg-gradient-to-br from-teal-50/90 to-emerald-50/60 dark:from-teal-950/70 dark:to-zinc-900 p-5 flex flex-col justify-between shadow-sm">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-800 dark:text-teal-300">
+                  Answer
+                </span>
+                <p id="card-back-text" class="text-sm sm:text-base font-medium text-zinc-800 dark:text-zinc-100 text-center my-4 leading-relaxed"></p>
+                <span class="text-xs text-teal-700/80 dark:text-teal-400 text-center">Rate your recall below</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <button
+              id="mark-learning-btn"
+              type="button"
+              class="py-2 px-3 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Still Learning
+            </button>
+            <button
+              id="mark-mastered-btn"
+              type="button"
+              class="py-2 px-3 rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50/80 dark:bg-teal-950/40 hover:bg-teal-100 dark:hover:bg-teal-950/70 text-teal-800 dark:text-teal-300 font-semibold text-xs transition-colors cursor-pointer"
+            >
+              Mastered
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <button
+              id="prev-card-btn"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
+            >
+              Previous
+            </button>
+            <button
+              id="flip-card-btn"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-colors cursor-pointer"
+            >
+              Flip Card
+            </button>
+            <button
+              id="next-card-btn"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="cards-empty"
+          class="hidden py-10 px-4 mb-4 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-800/40"
+        >
+          <p id="cards-empty-text" class="text-sm text-zinc-500 dark:text-zinc-400">Your deck is empty. Create a new flashcard below!</p>
+        </div>
+
+        <div class="pt-3.5 border-t border-zinc-100 dark:border-zinc-800/80">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Add a New Flashcard
+            </h2>
+            <span class="text-xs text-zinc-400 dark:text-zinc-500">← / → to browse</span>
+          </div>
+          <form id="card-form" class="space-y-2">
+            <div>
+              <label for="card-front-input" class="sr-only">Question (front of card)</label>
+              <input
+                id="card-front-input"
+                type="text"
+                maxlength="160"
+                placeholder="Front: Question or term..."
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+              />
+            </div>
+            <div>
+              <label for="card-back-input" class="sr-only">Answer (back of card)</label>
+              <input
+                id="card-back-input"
+                type="text"
+                maxlength="240"
+                placeholder="Back: Answer or definition..."
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+              />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <p id="card-error" class="text-xs text-rose-600 dark:text-rose-400 font-medium hidden"></p>
+              <button
+                id="add-card-btn"
+                type="submit"
+                class="ml-auto px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+              >
+                Add Card
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 4: QUICK STUDY SCRATCHPAD -->
+      <section id="notes-section" class="hidden" aria-label="Study Scratchpad">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Study Scratchpad
+            </h2>
+            <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">Jot formulas or ideas mid-session</p>
+          </div>
+          <span id="notes-word-count" class="text-xs font-medium text-zinc-400 dark:text-zinc-500 tabular-nums">
+            0 words
+          </span>
+        </div>
+
+        <label for="scratchpad-textarea" class="sr-only">Study scratchpad notes</label>
+        <textarea
+          id="scratchpad-textarea"
+          rows="8"
+          placeholder="Write quick notes, formulas, or key takeaways here...&#10;&#10;Tip: Use 'Question :: Answer' on a line or highlight text to turn it into a flashcard."
+          class="w-full p-4 text-sm leading-relaxed rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 resize-y mb-4"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            id="clear-notes-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+          >
+            Clear Pad
+          </button>
+
+          <button
+            id="note-to-card-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-zinc-950 font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+          >
+            Turn Note into Flashcard
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DAILY STUDY STATS & STREAK -->
+      <section id="stats-section" class="hidden" aria-label="Study Stats and Streak">
+        <div class="grid grid-cols-3 gap-3 mb-5">
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 to-white dark:from-teal-950/50 dark:to-zinc-900 border border-teal-100 dark:border-teal-900/60">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-700/80 dark:text-teal-400/80">Today</span>
+            <p id="stat-today-mins" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0m</p>
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">focused</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-white dark:from-amber-950/40 dark:to-zinc-900 border border-amber-100 dark:border-amber-900/50">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700/80 dark:text-amber-400/80">Streak</span>
+            <p id="stat-streak-days" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0d</p>
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">active days</span>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-zinc-50/90 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Done</span>
+            <p id="stat-tasks-done" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0</p>
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">tasks checked</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/50 border border-zinc-200/70 dark:border-zinc-800 mb-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-semibold text-zinc-700 dark:text-zinc-200">Daily Focus Goal</span>
+            <span id="goal-progress-text" class="text-xs font-semibold text-teal-700 dark:text-teal-400 tabular-nums">0 / 60 min</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-zinc-200/80 dark:bg-zinc-700/70 overflow-hidden mb-3">
+            <div
+              id="goal-progress-bar"
+              class="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 dark:from-teal-400 dark:to-emerald-400 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">Target:</span>
+            <div id="goal-presets" class="flex items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Last 7 Days (Minutes)
+            </h2>
+            <span id="stat-week-total" class="text-xs font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
+              0m total
+            </span>
+          </div>
+          <div class="relative h-44">
+            <canvas id="study-chart" aria-label="Last 7 days focus minutes chart"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subtle Data, Legal & Creator Utility Row -->
+    <div class="px-5 sm:px-7 py-2 bg-zinc-50/80 dark:bg-zinc-950/50 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="save-status" class="inline-flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
+          <span>Auto-saved</span>
+        </span>
+        <span class="text-zinc-300 dark:text-zinc-700">·</span>
+        <button id="open-privacy-btn" type="button" class="hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer">Privacy</button>
+        <button id="open-cookies-btn" type="button" class="hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer">Cookies</button>
+        <button id="open-terms-btn" type="button" class="hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer">Terms</button>
+        <button id="open-creator-btn" type="button" class="font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer">Creator</button>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          id="export-data-btn"
+          type="button"
+          class="font-medium hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+        >
+          Export
+        </button>
+        <button
+          id="import-data-btn"
+          type="button"
+          class="font-medium hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+        >
+          Import
+        </button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+        <span class="text-zinc-300 dark:text-zinc-700">|</span>
+        <button
+          id="reset-data-btn"
+          type="button"
+          class="font-medium hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+        >
+          Reset
+        </button>
+        <div id="reset-confirm-bar" class="hidden flex items-center gap-1.5">
+          <span class="text-zinc-600 dark:text-zinc-300 font-medium">Reset all?</span>
+          <button
+            id="confirm-reset-btn"
+            type="button"
+            class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
+          >
+            Yes
+          </button>
+          <button
+            id="cancel-reset-btn"
+            type="button"
+            class="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-medium cursor-pointer"
+          >
+            No
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Mode Navigation Dock (5 Modes) -->
+    <nav
+      class="grid grid-cols-5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 px-2 py-1.5 gap-1"
+      aria-label="App sections"
+    >
+      <button
+        id="nav-timer-btn"
+        type="button"
+        aria-selected="true"
+        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="13" r="8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 1.5M9 2h6" />
+        </svg>
+        <span>Timer</span>
+      </button>
+
+      <button
+        id="nav-todo-btn"
+        type="button"
+        aria-selected="false"
+        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+      >
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span
+            id="todo-count-badge"
+            class="absolute -top-1.5 -right-3 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold bg-teal-700 dark:bg-teal-500 text-white dark:text-zinc-950"
+          >
+            2
+          </span>
+        </div>
+        <span>To-Do</span>
+      </button>
+
+      <button
+        id="nav-cards-btn"
+        type="button"
+        aria-selected="false"
+        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+      >
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 10h10M7 14h6" />
+          </svg>
+          <span
+            id="cards-count-badge"
+            class="absolute -top-1.5 -right-3 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
+          >
+            3
+          </span>
+        </div>
+        <span>Cards</span>
+      </button>
+
+      <button
+        id="nav-notes-btn"
+        type="button"
+        aria-selected="false"
+        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>Notes</span>
+      </button>
+
+      <button
+        id="nav-stats-btn"
+        type="button"
+        aria-selected="false"
+        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
+        </svg>
+        <span>Stats</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- MODAL 1: INSTALL CADENCE APP -->
+  <div
+    id="install-modal"
+    class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="install-modal-title"
+  >
+    <div class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-800 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="install-modal-title" class="font-display text-lg font-bold text-zinc-900 dark:text-white">Install Cadence</h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Use Cadence like a standalone app</p>
+          </div>
+        </div>
+        <button id="close-install-modal-btn" type="button" aria-label="Close install dialog" class="w-8 h-8 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-lg cursor-pointer">×</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 mb-5">
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
+          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Desktop (Chrome / Edge)</p>
+          <p>When opened from your hosted link, click the install icon in the address bar or choose <strong>Install Cadence</strong> from the browser menu.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
+          <p class="font-semibold text-zinc-900 dark:text-white mb-1">iPhone / iPad (Safari)</p>
+          <p>Tap the <strong>Share</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
+          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Android (Chrome)</p>
+          <p>Tap the <strong>⋮ Menu</strong> in the top-right corner and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+        </div>
+      </div>
+
+      <button
+        id="install-modal-done-btn"
+        type="button"
+        class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-zinc-950 font-semibold text-sm transition-colors cursor-pointer"
+      >
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FOLLOW THE CREATOR & CURATOR POPUP -->
+  <div
+    id="creator-modal"
+    class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="creator-modal-title"
+  >
+    <div class="w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 text-center relative">
+      <button id="close-creator-modal-btn" type="button" aria-label="Close creator popup" class="absolute top-4 right-4 w-8 h-8 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-lg cursor-pointer">×</button>
+
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+
+      <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800 mb-2">
+        Creator &amp; Curator
+      </span>
+      <h2 id="creator-modal-title" class="font-display text-xl font-extrabold text-zinc-900 dark:text-white">
+        Follow @vanshbansal_08
+      </h2>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 mb-5 leading-relaxed">
+        Enjoying Cadence? Follow the creator and curator on Instagram for product updates, study setups, and new tools.
+      </p>
+
+      <div class="space-y-2">
+        <a
+          id="follow-insta-link"
+          href="https://www.instagram.com/vanshbansal_08/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-800 hover:to-teal-700 dark:from-teal-400 dark:to-teal-500 text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-all"
+        >
+          Follow on Instagram
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="copy-handle-btn"
+            type="button"
+            class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-xs transition-colors cursor-pointer"
+          >
+            Copy @handle
+          </button>
+          <button
+            id="dismiss-creator-btn"
+            type="button"
+            class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 font-medium text-xs transition-colors cursor-pointer"
+          >
+            Maybe Later
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LEGAL POLICIES (PRIVACY, COOKIES, TERMS) -->
+  <div
+    id="legal-modal"
+    class="hidden fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="legal-modal-title"
+  >
+    <div class="w-full max-w-lg max-h-[85vh] bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 pt-5 pb-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="legal-modal-title" class="font-display text-lg font-bold text-zinc-900 dark:text-white">Policies &amp; Legal</h2>
+          <p class="text-[11px] text-zinc-400 dark:text-zinc-500">Effective Date: December 4, 2026 · Cadence</p>
+        </div>
+        <button id="close-legal-modal-btn" type="button" aria-label="Close legal policies" class="w-8 h-8 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-lg cursor-pointer">×</button>
+      </div>
+
+      <!-- Policy Tabs -->
+      <div class="px-6 pt-3 pb-2 flex items-center gap-1.5 border-b border-zinc-100 dark:border-zinc-800/80" role="tablist">
+        <button id="legal-tab-privacy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 cursor-pointer">Privacy Policy</button>
+        <button id="legal-tab-cookies" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">Cookie Policy</button>
+        <button id="legal-tab-terms" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">Terms &amp; Conditions</button>
+      </div>
+
+      <!-- Scrollable Policy Body -->
+      <div class="px-6 py-4 overflow-y-auto text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 space-y-3">
+        <!-- Privacy Policy -->
+        <div id="legal-panel-privacy" class="space-y-3">
+          <p><strong>1. Local-First Privacy:</strong> Cadence runs entirely in your web browser. We do not require accounts, logins, or personal details, and we do not collect, transmit, or sell your tasks, flashcards, notes, or study statistics to any server.</p>
+          <p><strong>2. Data Stored on Your Device:</strong> Your preferences (theme, timer lengths, daily goals) and study items (tasks, flashcards, scratchpad notes, and session history) are stored exclusively in your browser's local storage (<code>localStorage</code>) on your own device.</p>
+          <p><strong>3. Third-Party Assets &amp; Links:</strong> Cadence loads styling and charting libraries from public CDNs (Tailwind CSS, Google Fonts, and jsDelivr for Chart.js). Standard network requests to those CDNs are subject to their respective privacy policies. External links (such as Instagram) open third-party services governed by their own policies.</p>
+          <p><strong>4. Your Control &amp; Deletion:</strong> You can export a copy of your data anytime via <strong>Export</strong> or permanently erase all locally saved data using <strong>Reset</strong> or by clearing your browser's site data.</p>
+        </div>
+
+        <!-- Cookie Policy -->
+        <div id="legal-panel-cookies" class="hidden space-y-3">
+          <p><strong>1. No Advertising or Tracking Cookies:</strong> Cadence does not set third-party advertising, cross-site tracking, or behavioral analytics cookies.</p>
+          <p><strong>2. Essential Local Storage:</strong> Instead of traditional cookies, Cadence uses your browser's built-in <code>localStorage</code> strictly for essential app functionality—remembering your Light/Dark mode choice, custom timer settings, tasks, flashcards, notes, daily streak, and whether you dismissed the creator popup.</p>
+          <p><strong>3. Managing Storage:</strong> You can clear Cadence's stored data at any time by clicking <strong>Reset</strong> in the app footer or through your browser's privacy and site-data settings.</p>
+        </div>
+
+        <!-- Terms & Conditions -->
+        <div id="legal-panel-terms" class="hidden space-y-3">
+          <p><strong>1. Acceptance of Terms:</strong> By accessing or using Cadence, you agree to these Terms and Conditions. Cadence is provided as a free personal study and productivity utility.</p>
+          <p><strong>2. "As-Is" Service &amp; Backups:</strong> Cadence is provided on an "as-is" and "as-available" basis without warranties of any kind. Because data is saved locally in your browser, clearing browser storage or switching devices may remove local data. You are responsible for keeping periodic backups using the built-in <strong>Export</strong> feature.</p>
+          <p><strong>3. Acceptable Use:</strong> You agree to use Cadence only for lawful personal or educational purposes and not to misuse or misrepresent the application or its branding.</p>
+          <p><strong>4. Intellectual Property &amp; Credits:</strong> The Cadence name, logo, and interface design are curated by Vansh Bansal (<code>@vanshbansal_08</code>). All personal notes, tasks, and flashcards you create remain 100% yours.</p>
+          <p><strong>5. Limitation of Liability:</strong> To the maximum extent permitted by applicable law, the creator and curator shall not be liable for any indirect, incidental, or consequential damages, including loss of locally stored study data.</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-zinc-100 dark:border-zinc-800 flex justify-end">
+        <button id="legal-modal-close-footer-btn" type="button" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold text-xs cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 0. DYNAMIC PWA MANIFEST (enables browser installability when hosted on HTTPS)
+    (function setupManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f766e"/><circle cx="64" cy="64" r="38" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="176 64" stroke-linecap="round"/><circle cx="64" cy="64" r="13" fill="#ffffff"/><path d="M64 32V42" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+        const manifest = {
+          name: 'Cadence — Focus, Tasks & Flashcards',
+          short_name: 'Cadence',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F3F5F7',
+          theme_color: '#0f766e',
+          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (err) {
+        // Manifest injection is optional in restricted previews
+      }
+    })();
+
+    // 1. STORAGE & DEFAULT DATA
+    const STORAGE_KEY = 'cadence_study_v8_data';
+
+    const MODE_CONFIG = {
+      focus: { label: 'Focus', lightRing: '#0f766e', darkRing: '#2dd4bf', presets: [25, 45, 60] },
+      break: { label: 'Break', lightRing: '#b45309', darkRing: '#fbbf24', presets: [5, 10, 15] }
+    };
+
+    const GOAL_PRESETS = [30, 60, 90, 120];
+
+    function getDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultData() {
+      return {
+        theme: 'light',
+        durations: { focus: 25, break: 5 },
+        dailyGoalMinutes: 60,
+        dailyMinutes: {},
+        completedSessions: 0,
+        pinnedTodoId: null,
+        soundVolume: 35,
+        scratchpad: '',
+        creatorDismissed: false,
+        nextTodoId: 3,
+        todos: [
+          { id: 1, text: 'Review key notes for 25 minutes', done: false },
+          { id: 2, text: 'Practice 5 quick review questions', done: false }
+        ],
+        nextCardId: 4,
+        cards: [
+          {
+            id: 1,
+            front: 'What does HTML do in a web app?',
+            back: 'It defines the structure and elements on the page, like headings, buttons, and inputs.',
+            mastered: false
+          },
+          {
+            id: 2,
+            front: 'What does CSS control?',
+            back: 'The visual styling—colors, fonts, spacing, responsive layout, and animations.',
+            mastered: false
+          },
+          {
+            id: 3,
+            front: 'What is JavaScript\'s role?',
+            back: 'It manages state and interactivity, updating the screen when you click, type, or run a timer.',
+            mastered: false
+          }
+        ]
+      };
+    }
+
+    function sanitizeData(parsed) {
+      const defaults = getDefaultData();
+      if (!parsed || typeof parsed !== 'object') return defaults;
+
+      const cleanDaily = {};
+      if (parsed.dailyMinutes && typeof parsed.dailyMinutes === 'object') {
+        Object.entries(parsed.dailyMinutes).forEach(([k, v]) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v)) && Number(v) >= 0) {
+            cleanDaily[k] = Math.round(Number(v));
+          }
+        });
+      }
+
+      const todos = Array.isArray(parsed.todos)
+        ? parsed.todos.filter((t) => t && typeof t.text === 'string').map((t, idx) => ({ id: Number(t.id) || idx + 1, text: t.text.slice(0, 120), done: Boolean(t.done) }))
+        : defaults.todos;
+
+      const cards = Array.isArray(parsed.cards)
+        ? parsed.cards.filter((c) => c && typeof c.front === 'string' && typeof c.back === 'string').map((c, idx) => ({ id: Number(c.id) || idx + 1, front: c.front.slice(0, 160), back: c.back.slice(0, 240), mastered: Boolean(c.mastered) }))
+        : defaults.cards;
+
+      const maxTodoId = todos.reduce((max, t) => Math.max(max, t.id), 0);
+      const maxCardId = cards.reduce((max, c) => Math.max(max, c.id), 0);
+      const safeNextTodoId = Math.max(Number(parsed.nextTodoId) || 1, maxTodoId + 1);
+      const safeNextCardId = Math.max(Number(parsed.nextCardId) || 1, maxCardId + 1);
+      const pinnedValid = todos.some((t) => t.id === parsed.pinnedTodoId);
+
+      return {
+        theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        durations: {
+          focus: Number(parsed?.durations?.focus) >= 1 && Number(parsed?.durations?.focus) <= 180 ? Math.round(Number(parsed.durations.focus)) : defaults.durations.focus,
+          break: Number(parsed?.durations?.break) >= 1 && Number(parsed?.durations?.break) <= 180 ? Math.round(Number(parsed.durations.break)) : defaults.durations.break
+        },
+        dailyGoalMinutes: Number(parsed.dailyGoalMinutes) >= 10 && Number(parsed.dailyGoalMinutes) <= 480 ? Math.round(Number(parsed.dailyGoalMinutes)) : defaults.dailyGoalMinutes,
+        dailyMinutes: cleanDaily,
+        completedSessions: Number.isFinite(Number(parsed.completedSessions)) && Number(parsed.completedSessions) >= 0 ? Math.round(Number(parsed.completedSessions)) : 0,
+        pinnedTodoId: pinnedValid ? parsed.pinnedTodoId : null,
+        soundVolume: Number.isFinite(Number(parsed.soundVolume)) ? Math.max(0, Math.min(100, Math.round(Number(parsed.soundVolume)))) : defaults.soundVolume,
+        scratchpad: typeof parsed.scratchpad === 'string' ? parsed.scratchpad.slice(0, 8000) : '',
+        creatorDismissed: Boolean(parsed.creatorDismissed),
+        nextTodoId: safeNextTodoId,
+        todos,
+        nextCardId: safeNextCardId,
+        cards
+      };
+    }
+
+    function loadSavedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultData();
+        return sanitizeData(JSON.parse(raw));
+      } catch (err) {
+        return getDefaultData();
+      }
+    }
+
+    function persistState() {
+      try {
+        const payload = {
+          theme: state.theme,
+          durations: state.durations,
+          dailyGoalMinutes: state.dailyGoalMinutes,
+          dailyMinutes: state.dailyMinutes,
+          completedSessions: state.completedSessions,
+          pinnedTodoId: state.pinnedTodoId,
+          soundVolume: state.soundVolume,
+          scratchpad: state.scratchpad,
+          creatorDismissed: state.creatorDismissed,
+          nextTodoId: state.nextTodoId,
+          todos: state.todos,
+          nextCardId: state.nextCardId,
+          cards: state.cards
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Storage unavailable
+      }
+    }
+
+    // 2. APP STATE
+    const initial = loadSavedData();
+    const state = {
+      theme: initial.theme,
+      activeTab: 'timer',
+      mode: 'focus',
+      durations: initial.durations,
+      dailyGoalMinutes: initial.dailyGoalMinutes,
+      dailyMinutes: initial.dailyMinutes,
+      secondsLeft: initial.durations.focus * 60,
+      endTimestamp: null,
+      isRunning: false,
+      timerId: null,
+      completedSessions: initial.completedSessions,
+      pinnedTodoId: initial.pinnedTodoId,
+      soundscape: 'off',
+      soundVolume: initial.soundVolume,
+      scratchpad: initial.scratchpad,
+      creatorDismissed: initial.creatorDismissed,
+      todoFilter: 'all',
+      nextTodoId: initial.nextTodoId,
+      todos: initial.todos,
+      deckFilter: 'all',
+      nextCardId: initial.nextCardId,
+      currentCardId: initial.cards[0] ? initial.cards[0].id : null,
+      isCardFlipped: false,
+      cards: initial.cards,
+      toastTimerId: null
+    };
+
+    let studyChartInstance = null;
+    let deferredInstallPrompt = null;
+
+    // Web Audio Ambient Engine
+    let ambientCtx = null;
+    let ambientMasterGain = null;
+    let ambientNodes = [];
+
+    // 3. DOM REFERENCES
+    const htmlRoot = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const iconMoon = document.getElementById('icon-moon');
+    const iconSun = document.getElementById('icon-sun');
+    const appToast = document.getElementById('app-toast');
+    const installAppBtn = document.getElementById('install-app-btn');
+
+    const navTimerBtn = document.getElementById('nav-timer-btn');
+    const navTodoBtn = document.getElementById('nav-todo-btn');
+    const navCardsBtn = document.getElementById('nav-cards-btn');
+    const navNotesBtn = document.getElementById('nav-notes-btn');
+    const navStatsBtn = document.getElementById('nav-stats-btn');
+    const timerSection = document.getElementById('timer-section');
+    const todoSection = document.getElementById('todo-section');
+    const cardsSection = document.getElementById('cards-section');
+    const notesSection = document.getElementById('notes-section');
+    const statsSection = document.getElementById('stats-section');
+    const miniTimerPill = document.getElementById('mini-timer-pill');
+    const miniTimerText = document.getElementById('mini-timer-text');
+    const sessionBadge = document.getElementById('session-badge');
+    const todoCountBadge = document.getElementById('todo-count-badge');
+    const cardsCountBadge = document.getElementById('cards-count-badge');
+
+    // Timer & Task-Link & Sound elements
+    const timerDisplay = document.getElementById('timer-display');
+    const timerStatus = document.getElementById('timer-status');
+    const progressTrack = document.getElementById('progress-track');
+    const progressRing = document.getElementById('progress-ring');
+    const statusBanner = document.getElementById('status-banner');
+    const startPauseBtn = document.getElementById('start-pause-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const focusModeBtn = document.getElementById('focus-mode-btn');
+    const breakModeBtn = document.getElementById('break-mode-btn');
+    const durationLabel = document.getElementById('duration-label');
+    const presetButtons = document.getElementById('preset-buttons');
+    const customDurationForm = document.getElementById('custom-duration-form');
+    const customMinutesInput = document.getElementById('custom-minutes-input');
+    const durationError = document.getElementById('duration-error');
+
+    const pinnedTaskActive = document.getElementById('pinned-task-active');
+    const pinnedTaskCheckbox = document.getElementById('pinned-task-checkbox');
+    const pinnedTaskText = document.getElementById('pinned-task-text');
+    const unpinTaskBtn = document.getElementById('unpin-task-btn');
+    const pinnedTaskPicker = document.getElementById('pinned-task-picker');
+    const pinTaskSelect = document.getElementById('pin-task-select');
+
+    const soundVolumeSlider = document.getElementById('sound-volume-slider');
+    const soundOffBtn = document.getElementById('sound-off-btn');
+    const soundBrownBtn = document.getElementById('sound-brown-btn');
+    const soundRainBtn = document.getElementById('sound-rain-btn');
+    const soundDroneBtn = document.getElementById('sound-drone-btn');
+
+    // To-Do elements
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const todoList = document.getElementById('todo-list');
+    const todoEmpty = document.getElementById('todo-empty');
+    const todoEmptyText = document.getElementById('todo-empty-text');
+    const todoSummary = document.getElementById('todo-summary');
+    const filterAllBtn = document.getElementById('filter-all-btn');
+    const filterActiveBtn = document.getElementById('filter-active-btn');
+    const filterDoneBtn = document.getElementById('filter-done-btn');
+    const clearCompletedBtn = document.getElementById('clear-completed-btn');
+
+    // Flashcard elements
+    const cardPosition = document.getElementById('card-position');
+    const masteryBadge = document.getElementById('mastery-badge');
+    const deckFilterBtn = document.getElementById('deck-filter-btn');
+    const shuffleCardsBtn = document.getElementById('shuffle-cards-btn');
+    const deleteCardBtn = document.getElementById('delete-card-btn');
+    const cardStage = document.getElementById('card-stage');
+    const cardsEmpty = document.getElementById('cards-empty');
+    const cardsEmptyText = document.getElementById('cards-empty-text');
+    const flashcardClickable = document.getElementById('flashcard-clickable');
+    const flashcardInner = document.getElementById('flashcard-inner');
+    const cardStatusPill = document.getElementById('card-status-pill');
+    const cardFrontText = document.getElementById('card-front-text');
+    const cardBackText = document.getElementById('card-back-text');
+    const markLearningBtn = document.getElementById('mark-learning-btn');
+    const markMasteredBtn = document.getElementById('mark-mastered-btn');
+    const prevCardBtn = document.getElementById('prev-card-btn');
+    const flipCardBtn = document.getElementById('flip-card-btn');
+    const nextCardBtn = document.getElementById('next-card-btn');
+    const cardForm = document.getElementById('card-form');
+    const cardFrontInput = document.getElementById('card-front-input');
+    const cardBackInput = document.getElementById('card-back-input');
+    const cardError = document.getElementById('card-error');
+
+    // Notes elements
+    const scratchpadTextarea = document.getElementById('scratchpad-textarea');
+    const notesWordCount = document.getElementById('notes-word-count');
+    const clearNotesBtn = document.getElementById('clear-notes-btn');
+    const noteToCardBtn = document.getElementById('note-to-card-btn');
+
+    // Stats elements
+    const statTodayMins = document.getElementById('stat-today-mins');
+    const statStreakDays = document.getElementById('stat-streak-days');
+    const statTasksDone = document.getElementById('stat-tasks-done');
+    const goalProgressText = document.getElementById('goal-progress-text');
+    const goalProgressBar = document.getElementById('goal-progress-bar');
+    const goalPresetsEl = document.getElementById('goal-presets');
+    const statWeekTotal = document.getElementById('stat-week-total');
+    const studyChartCanvas = document.getElementById('study-chart');
+
+    // Data & backup controls
+    const exportDataBtn = document.getElementById('export-data-btn');
+    const importDataBtn = document.getElementById('import-data-btn');
+    const importFileInput = document.getElementById('import-file-input');
+    const resetDataBtn = document.getElementById('reset-data-btn');
+    const resetConfirmBar = document.getElementById('reset-confirm-bar');
+    const confirmResetBtn = document.getElementById('confirm-reset-btn');
+    const cancelResetBtn = document.getElementById('cancel-reset-btn');
+
+    // Modals & Policy Triggers
+    const openPrivacyBtn = document.getElementById('open-privacy-btn');
+    const openCookiesBtn = document.getElementById('open-cookies-btn');
+    const openTermsBtn = document.getElementById('open-terms-btn');
+    const openCreatorBtn = document.getElementById('open-creator-btn');
+
+    const installModal = document.getElementById('install-modal');
+    const closeInstallModalBtn = document.getElementById('close-install-modal-btn');
+    const installModalDoneBtn = document.getElementById('install-modal-done-btn');
+
+    const creatorModal = document.getElementById('creator-modal');
+    const closeCreatorModalBtn = document.getElementById('close-creator-modal-btn');
+    const copyHandleBtn = document.getElementById('copy-handle-btn');
+    const dismissCreatorBtn = document.getElementById('dismiss-creator-btn');
+
+    const legalModal = document.getElementById('legal-modal');
+    const closeLegalModalBtn = document.getElementById('close-legal-modal-btn');
+    const legalModalCloseFooterBtn = document.getElementById('legal-modal-close-footer-btn');
+    const legalTabPrivacy = document.getElementById('legal-tab-privacy');
+    const legalTabCookies = document.getElementById('legal-tab-cookies');
+    const legalTabTerms = document.getElementById('legal-tab-terms');
+    const legalPanelPrivacy = document.getElementById('legal-panel-privacy');
+    const legalPanelCookies = document.getElementById('legal-panel-cookies');
+    const legalPanelTerms = document.getElementById('legal-panel-terms');
+
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+    // 4. HELPERS
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function formatMinutesBadge(mins) {
+      if (mins === 60) return '1h';
+      return `${mins}m`;
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const cursor = new Date();
+      if ((state.dailyMinutes[getDateKey(cursor)] || 0) === 0) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while ((state.dailyMinutes[getDateKey(cursor)] || 0) > 0) {
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getLast7DaysData() {
+      const labels = [];
+      const values = [];
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (let offset = 6; offset >= 0; offset--) {
+        const d = new Date();
+        d.setDate(d.getDate() - offset);
+        labels.push(offset === 0 ? 'Today' : dayNames[d.getDay()]);
+        values.push(state.dailyMinutes[getDateKey(d)] || 0);
+      }
+      return { labels, values };
+    }
+
+    function showToast(message) {
+      if (state.toastTimerId !== null) {
+        clearTimeout(state.toastTimerId);
+      }
+      appToast.textContent = message;
+      appToast.classList.remove('hidden');
+      state.toastTimerId = setTimeout(() => {
+        appToast.classList.add('hidden');
+        state.toastTimerId = null;
+      }, 3200);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`Copied ${text} to clipboard`),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Copied ${text} to clipboard`);
+      } catch (err) {
+        showToast(`Handle: ${text}`);
+      }
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (err) {
+        // Audio is optional
+      }
+    }
+
+    function applySeamlessLoopFade(data) {
+      const fadeLen = Math.min(2048, Math.floor(data.length / 8));
+      for (let i = 0; i < fadeLen; i++) {
+        const t = i / fadeLen;
+        data[data.length - fadeLen + i] = data[data.length - fadeLen + i] * (1 - t) + data[i] * t;
+      }
+    }
+
+    // 5. MODAL HELPERS (INSTALL, CREATOR, LEGAL)
+    function closeAllModals() {
+      installModal.classList.add('hidden');
+      creatorModal.classList.add('hidden');
+      legalModal.classList.add('hidden');
+    }
+
+    function openLegalModal(tab) {
+      closeAllModals();
+      legalModal.classList.remove('hidden');
+      const items = [
+        { key: 'privacy', tabEl: legalTabPrivacy, panelEl: legalPanelPrivacy },
+        { key: 'cookies', tabEl: legalTabCookies, panelEl: legalPanelCookies },
+        { key: 'terms', tabEl: legalTabTerms, panelEl: legalPanelTerms }
+      ];
+      items.forEach(({ key, tabEl, panelEl }) => {
+        const active = key === tab;
+        panelEl.classList.toggle('hidden', !active);
+        tabEl.className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer';
+      });
+    }
+
+    function openCreatorModal() {
+      closeAllModals();
+      creatorModal.classList.remove('hidden');
+    }
+
+    function dismissCreatorPopup() {
+      creatorModal.classList.add('hidden');
+      state.creatorDismissed = true;
+      persistState();
+    }
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Installing Cadence...');
+            return;
+          }
+        } catch (err) {
+          // Fall back to instructions modal
+        }
+      }
+      closeAllModals();
+      installModal.classList.remove('hidden');
+    }
+
+    // 6. AMBIENT SOUNDSCAPE SYNTHESIZER
+    function stopAmbientSound() {
+      ambientNodes.forEach((node) => {
+        try {
+          if (typeof node.stop === 'function') node.stop();
+          node.disconnect();
+        } catch (err) {
+          // Ignore
+        }
+      });
+      ambientNodes = [];
+    }
+
+    function applyAmbientVolume() {
+      if (ambientMasterGain && ambientCtx) {
+        const gainVal = (state.soundVolume / 100) * 0.35;
+        ambientMasterGain.gain.setTargetAtTime(gainVal, ambientCtx.currentTime, 0.05);
+      }
+    }
+
+    function setSoundscape(kind) {
+      state.soundscape = kind;
+      stopAmbientSound();
+
+      if (kind === 'off') {
+        renderSoundControls();
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('Ambient audio is not supported in this browser.');
+          state.soundscape = 'off';
+          renderSoundControls();
+          return;
+        }
+        if (!ambientCtx) ambientCtx = new AudioCtx();
+        if (ambientCtx.state === 'suspended') ambientCtx.resume();
+        if (!ambientMasterGain) {
+          ambientMasterGain = ambientCtx.createGain();
+          ambientMasterGain.connect(ambientCtx.destination);
+        }
+        applyAmbientVolume();
+
+        const bufferSize = ambientCtx.sampleRate * 3;
+        if (kind === 'brown') {
+          const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            data[i] = lastOut * 3.2;
+          }
+          applySeamlessLoopFade(data);
+          const src = ambientCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = ambientCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 380;
+
+          src.connect(filter);
+          filter.connect(ambientMasterGain);
+          src.start();
+          ambientNodes.push(src, filter);
+        } else if (kind === 'rain') {
+          const buffer = ambientCtx.createBuffer(1, bufferSize, ambientCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * 0.45;
+          }
+          applySeamlessLoopFade(data);
+          const src = ambientCtx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const bandpass = ambientCtx.createBiquadFilter();
+          bandpass.type = 'bandpass';
+          bandpass.frequency.value = 1100;
+          bandpass.Q.value = 0.6;
+
+          const lowpass = ambientCtx.createBiquadFilter();
+          lowpass.type = 'lowpass';
+          lowpass.frequency.value = 2600;
+
+          src.connect(bandpass);
+          bandpass.connect(lowpass);
+          lowpass.connect(ambientMasterGain);
+          src.start();
+          ambientNodes.push(src, bandpass, lowpass);
+        } else if (kind === 'drone') {
+          const freqs = [110, 164.81, 220];
+          const filter = ambientCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          filter.connect(ambientMasterGain);
+          ambientNodes.push(filter);
+
+          freqs.forEach((f, idx) => {
+            const osc = ambientCtx.createOscillator();
+            const g = ambientCtx.createGain();
+            osc.type = idx === 1 ? 'triangle' : 'sine';
+            osc.frequency.value = f;
+            g.gain.value = idx === 0 ? 0.35 : 0.18;
+            osc.connect(g);
+            g.connect(filter);
+            osc.start();
+            ambientNodes.push(osc, g);
+          });
+        }
+      } catch (err) {
+        state.soundscape = 'off';
+      }
+
+      renderSoundControls();
+    }
+
+    // 7. LIGHTWEIGHT TICK UPDATE
+    function updateTimerTickUI() {
+      const totalSeconds = state.durations[state.mode] * 60;
+      const formatted = formatTime(state.secondsLeft);
+      timerDisplay.textContent = formatted;
+      miniTimerText.textContent = formatted;
+
+      const fractionRemaining = totalSeconds > 0 ? state.secondsLeft / totalSeconds : 0;
+      const offset = RING_CIRCUMFERENCE * (1 - fractionRemaining);
+      progressRing.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      progressRing.style.strokeDashoffset = `${offset}`;
+    }
+
+    // 8. RENDER FUNCTIONS
+    function renderTheme() {
+      const isDark = state.theme === 'dark';
+      htmlRoot.classList.toggle('dark', isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+      iconSun.classList.toggle('hidden', !isDark);
+      const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggleBtn.setAttribute('aria-label', label);
+      themeToggleBtn.setAttribute('title', label);
+    }
+
+    function renderNavigation() {
+      const tabs = [
+        { key: 'timer', btn: navTimerBtn, section: timerSection },
+        { key: 'todo', btn: navTodoBtn, section: todoSection },
+        { key: 'cards', btn: navCardsBtn, section: cardsSection },
+        { key: 'notes', btn: navNotesBtn, section: notesSection },
+        { key: 'stats', btn: navStatsBtn, section: statsSection }
+      ];
+
+      tabs.forEach(({ key, btn, section }) => {
+        const active = state.activeTab === key;
+        section.classList.toggle('hidden', !active);
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'relative py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5'
+          : 'relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5';
+      });
+
+      const showMiniPill = state.isRunning && state.activeTab !== 'timer';
+      miniTimerPill.classList.toggle('hidden', !showMiniPill);
+      miniTimerText.textContent = formatTime(state.secondsLeft);
+
+      const remainingCount = state.todos.filter((t) => !t.done).length;
+      todoCountBadge.textContent = String(remainingCount);
+      todoCountBadge.classList.toggle('hidden', remainingCount === 0);
+      cardsCountBadge.textContent = String(state.cards.length);
+    }
+
+    function renderPinnedTaskBar() {
+      const pinned = state.todos.find((t) => t.id === state.pinnedTodoId);
+      if (pinned) {
+        pinnedTaskActive.classList.remove('hidden');
+        pinnedTaskPicker.classList.add('hidden');
+        pinnedTaskCheckbox.checked = pinned.done;
+        pinnedTaskText.textContent = pinned.text;
+        pinnedTaskText.className = pinned.done
+          ? 'text-xs font-medium text-zinc-400 dark:text-zinc-500 line-through truncate'
+          : 'text-xs font-medium text-zinc-800 dark:text-zinc-100 truncate';
+      } else {
+        pinnedTaskActive.classList.add('hidden');
+        pinnedTaskPicker.classList.remove('hidden');
+        const activeTodos = state.todos.filter((t) => !t.done);
+        pinTaskSelect.innerHTML = '';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = activeTodos.length > 0
+          ? 'Pin a task from To-Do for this session...'
+          : 'No active tasks in To-Do yet';
+        pinTaskSelect.appendChild(defaultOpt);
+        activeTodos.forEach((todo) => {
+          const opt = document.createElement('option');
+          opt.value = String(todo.id);
+          opt.textContent = todo.text;
+          pinTaskSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function renderSoundControls() {
+      soundVolumeSlider.value = String(state.soundVolume);
+      const buttons = [
+        { el: soundOffBtn, key: 'off' },
+        { el: soundBrownBtn, key: 'brown' },
+        { el: soundRainBtn, key: 'rain' },
+        { el: soundDroneBtn, key: 'drone' }
+      ];
+      buttons.forEach(({ el, key }) => {
+        const active = state.soundscape === key;
+        el.className = active
+          ? 'py-1.5 px-2 rounded-xl text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-700 transition-colors cursor-pointer'
+          : 'py-1.5 px-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer';
+      });
+    }
+
+    function renderTimer() {
+      const config = MODE_CONFIG[state.mode];
+      const totalSeconds = state.durations[state.mode] * 60;
+      const isDark = state.theme === 'dark';
+
+      renderPinnedTaskBar();
+      renderSoundControls();
+
+      progressTrack.setAttribute('stroke', isDark ? '#27272a' : '#e4e4e7');
+      progressRing.style.stroke = isDark ? config.darkRing : config.lightRing;
+      updateTimerTickUI();
+
+      if (state.isRunning) {
+        timerStatus.textContent = state.mode === 'focus' ? 'Focusing...' : 'Taking a break...';
+        startPauseBtn.textContent = 'Pause';
+      } else if (state.secondsLeft === 0) {
+        timerStatus.textContent = 'Time is up';
+        startPauseBtn.textContent = `Start ${config.label}`;
+      } else if (state.secondsLeft < totalSeconds) {
+        timerStatus.textContent = 'Paused';
+        startPauseBtn.textContent = 'Resume';
+      } else {
+        timerStatus.textContent = state.mode === 'focus' ? 'Ready to focus' : 'Ready for a break';
+        startPauseBtn.textContent = `Start ${config.label}`;
+      }
+
+      const isFocus = state.mode === 'focus';
+      focusModeBtn.textContent = `Focus (${formatMinutesBadge(state.durations.focus)})`;
+      breakModeBtn.textContent = `Break (${formatMinutesBadge(state.durations.break)})`;
+
+      focusModeBtn.setAttribute('aria-selected', String(isFocus));
+      breakModeBtn.setAttribute('aria-selected', String(!isFocus));
+
+      focusModeBtn.className = isFocus
+        ? 'py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-zinc-900 text-teal-800 dark:text-teal-300 shadow-sm cursor-pointer'
+        : 'py-2 px-3 rounded-xl text-sm font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer';
+
+      breakModeBtn.className = !isFocus
+        ? 'py-2 px-3 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-zinc-900 text-amber-700 dark:text-amber-300 shadow-sm cursor-pointer'
+        : 'py-2 px-3 rounded-xl text-sm font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer';
+
+      startPauseBtn.className = isFocus
+        ? 'flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-teal-700 to-teal-600 hover:from-teal-800 hover:to-teal-700 dark:from-teal-400 dark:to-teal-500 dark:hover:from-teal-300 dark:hover:to-teal-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-md shadow-teal-700/20 dark:shadow-teal-500/15 transition-all cursor-pointer'
+        : 'flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 dark:from-amber-400 dark:to-amber-500 dark:hover:from-amber-300 dark:hover:to-amber-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-md shadow-amber-600/20 dark:shadow-amber-400/15 transition-all cursor-pointer';
+
+      const word = state.completedSessions === 1 ? 'session' : 'sessions';
+      sessionBadge.textContent = `${state.completedSessions} ${word}`;
+
+      durationLabel.textContent = `${config.label} Length`;
+      if (document.activeElement !== customMinutesInput) {
+        customMinutesInput.value = String(state.durations[state.mode]);
+      }
+
+      presetButtons.innerHTML = '';
+      config.presets.forEach((mins) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActivePreset = state.durations[state.mode] === mins;
+        btn.textContent = formatMinutesBadge(mins);
+        btn.className = isActivePreset
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-700 transition-colors cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer';
+        btn.addEventListener('click', () => setModeDuration(mins));
+        presetButtons.appendChild(btn);
+      });
+    }
+
+    function renderTodos() {
+      const filterButtons = [
+        { el: filterAllBtn, key: 'all' },
+        { el: filterActiveBtn, key: 'active' },
+        { el: filterDoneBtn, key: 'done' }
+      ];
+      filterButtons.forEach(({ el, key }) => {
+        const active = state.todoFilter === key;
+        el.className = active
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer';
+      });
+
+      const visibleTodos = state.todos.filter((todo) => {
+        if (state.todoFilter === 'active') return !todo.done;
+        if (state.todoFilter === 'done') return todo.done;
+        return true;
+      });
+
+      todoList.innerHTML = '';
+      if (visibleTodos.length === 0) {
+        todoEmpty.classList.remove('hidden');
+        if (state.todoFilter === 'done') {
+          todoEmptyText.textContent = 'No completed tasks yet.';
+        } else if (state.todoFilter === 'active') {
+          todoEmptyText.textContent = 'All caught up! Every task is done.';
+        } else {
+          todoEmptyText.textContent = 'No tasks yet. Add one above to get started!';
+        }
+      } else {
+        todoEmpty.classList.add('hidden');
+        visibleTodos.forEach((todo) => {
+          const isPinned = state.pinnedTodoId === todo.id;
+          const li = document.createElement('li');
+          li.className = isPinned
+            ? 'flex items-center justify-between gap-2.5 p-3.5 rounded-xl border border-teal-300 dark:border-teal-700 bg-teal-50/40 dark:bg-teal-950/30 transition-colors'
+            : 'flex items-center justify-between gap-2.5 p-3.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-800/50 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors';
+
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-3 flex-1 cursor-pointer min-w-0';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = todo.done;
+          checkbox.className = 'w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 accent-teal-700 dark:accent-teal-400 cursor-pointer shrink-0';
+          checkbox.addEventListener('change', () => toggleTodo(todo.id));
+
+          const span = document.createElement('span');
+          span.textContent = todo.text;
+          span.className = todo.done
+            ? 'text-sm text-zinc-400 dark:text-zinc-500 line-through truncate'
+            : 'text-sm text-zinc-800 dark:text-zinc-100 truncate';
+
+          label.appendChild(checkbox);
+          label.appendChild(span);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          if (!todo.done) {
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.textContent = isPinned ? 'Pinned' : 'Pin';
+            pinBtn.className = isPinned
+              ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-teal-700 dark:bg-teal-500 text-white dark:text-zinc-950 cursor-pointer'
+              : 'px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-white cursor-pointer';
+            pinBtn.addEventListener('click', () => togglePinTodo(todo.id));
+            actions.appendChild(pinBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', `Delete ${todo.text}`);
+          delBtn.textContent = '×';
+          delBtn.className = 'w-7 h-7 rounded-lg flex items-center justify-center text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-lg leading-none transition-colors cursor-pointer';
+          delBtn.addEventListener('click', () => deleteTodo(todo.id));
+          actions.appendChild(delBtn);
+
+          li.appendChild(label);
+          li.appendChild(actions);
+          todoList.appendChild(li);
+        });
+      }
+
+      const remaining = state.todos.filter((t) => !t.done).length;
+      const doneCount = state.todos.length - remaining;
+      const taskWord = remaining === 1 ? 'task' : 'tasks';
+      todoSummary.textContent = `${remaining} ${taskWord} remaining`;
+
+      clearCompletedBtn.disabled = doneCount === 0;
+      clearCompletedBtn.className = doneCount > 0
+        ? 'text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer'
+        : 'text-xs font-medium text-zinc-300 dark:text-zinc-600 cursor-not-allowed';
+    }
+
+    function getVisibleDeck() {
+      if (state.deckFilter === 'learning') {
+        return state.cards.filter((c) => !c.mastered);
+      }
+      return state.cards;
+    }
+
+    function renderCards() {
+      const totalCards = state.cards.length;
+      const masteredCount = state.cards.filter((c) => c.mastered).length;
+      const masteryPct = totalCards > 0 ? Math.round((masteredCount / totalCards) * 100) : 0;
+      masteryBadge.textContent = `${masteryPct}% mastered`;
+
+      deckFilterBtn.textContent = state.deckFilter === 'learning' ? 'Learning Only' : 'All Cards';
+      deckFilterBtn.className = state.deckFilter === 'learning'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition-colors cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer';
+
+      const deck = getVisibleDeck();
+      if (deck.length === 0) {
+        cardStage.classList.add('hidden');
+        cardsEmpty.classList.remove('hidden');
+        cardPosition.textContent = '0 cards';
+        cardsEmptyText.textContent = totalCards > 0 && state.deckFilter === 'learning'
+          ? 'All cards are mastered! Switch to "All Cards" to review them.'
+          : 'Your deck is empty. Create a new flashcard below!';
+        shuffleCardsBtn.disabled = true;
+        deleteCardBtn.disabled = true;
+        shuffleCardsBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-300 dark:text-zinc-600 cursor-not-allowed';
+        deleteCardBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-300 dark:text-zinc-600 cursor-not-allowed';
+        return;
+      }
+
+      let idx = deck.findIndex((c) => c.id === state.currentCardId);
+      if (idx === -1) {
+        idx = 0;
+        state.currentCardId = deck[0].id;
+      }
+
+      cardStage.classList.remove('hidden');
+      cardsEmpty.classList.add('hidden');
+
+      const card = deck[idx];
+      cardPosition.textContent = `Card ${idx + 1} of ${deck.length}`;
+      cardFrontText.textContent = card.front;
+      cardBackText.textContent = card.back;
+
+      cardStatusPill.textContent = card.mastered ? 'Mastered' : 'Learning';
+      cardStatusPill.className = card.mastered
+        ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300'
+        : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
+
+      flashcardInner.classList.toggle('is-flipped', state.isCardFlipped);
+      flipCardBtn.textContent = state.isCardFlipped ? 'Show Question' : 'Flip Card';
+
+      shuffleCardsBtn.disabled = state.cards.length < 2;
+      shuffleCardsBtn.className = state.cards.length >= 2
+        ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-300 dark:text-zinc-600 cursor-not-allowed';
+
+      deleteCardBtn.disabled = false;
+      deleteCardBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer';
+    }
+
+    function renderNotes() {
+      if (document.activeElement !== scratchpadTextarea) {
+        scratchpadTextarea.value = state.scratchpad;
+      }
+      const trimmed = state.scratchpad.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      notesWordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    }
+
+    function renderStats() {
+      const todayKey = getDateKey();
+      const todayMins = state.dailyMinutes[todayKey] || 0;
+      const streak = calculateStreak();
+      const doneTasks = state.todos.filter((t) => t.done).length;
+
+      statTodayMins.textContent = `${todayMins}m`;
+      statStreakDays.textContent = `${streak}d`;
+      statTasksDone.textContent = String(doneTasks);
+
+      const pct = state.dailyGoalMinutes > 0 ? Math.min(100, Math.round((todayMins / state.dailyGoalMinutes) * 100)) : 0;
+      goalProgressText.textContent = `${todayMins} / ${state.dailyGoalMinutes} min (${pct}%)`;
+      goalProgressBar.style.width = `${pct}%`;
+
+      goalPresetsEl.innerHTML = '';
+      GOAL_PRESETS.forEach((mins) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCurrent = state.dailyGoalMinutes === mins;
+        btn.textContent = `${mins}m`;
+        btn.className = isCurrent
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-700 cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200/70 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 cursor-pointer';
+        btn.addEventListener('click', () => {
+          state.dailyGoalMinutes = mins;
+          persistState();
+          renderStats();
+        });
+        goalPresetsEl.appendChild(btn);
+      });
+
+      const { labels, values } = getLast7DaysData();
+      const weekSum = values.reduce((acc, v) => acc + v, 0);
+      statWeekTotal.textContent = `${weekSum}m total`;
+
+      if (state.activeTab !== 'stats' || typeof Chart === 'undefined' || !studyChartCanvas) return;
+
+      const isDark = state.theme === 'dark';
+      const barColor = isDark ? '#2dd4bf' : '#0f766e';
+      const gridColor = isDark ? 'rgba(63, 63, 70, 0.4)' : 'rgba(228, 228, 231, 0.8)';
+      const tickColor = isDark ? '#a1a1aa' : '#71717a';
+
+      if (studyChartInstance) {
+        studyChartInstance.data.labels = labels;
+        studyChartInstance.data.datasets[0].data = values;
+        studyChartInstance.data.datasets[0].backgroundColor = barColor;
+        studyChartInstance.options.scales.y.grid.color = gridColor;
+        studyChartInstance.options.scales.y.ticks.color = tickColor;
+        studyChartInstance.options.scales.x.ticks.color = tickColor;
+        studyChartInstance.resize();
+        studyChartInstance.update();
+      } else {
+        studyChartInstance = new Chart(studyChartCanvas, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Focus Minutes',
+                data: values,
+                backgroundColor: barColor,
+                borderRadius: 6,
+                maxBarThickness: 28
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.parsed.y} min`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                suggestedMax: 30,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, font: { size: 11 }, stepSize: 15 }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function render() {
+      renderTheme();
+      renderNavigation();
+      renderTimer();
+      renderTodos();
+      renderCards();
+      renderNotes();
+      renderStats();
+    }
+
+    // 9. THEME, BACKUP & RESET ACTIONS
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      persistState();
+      render();
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: 'Cadence',
+        exportedAt: new Date().toISOString(),
+        theme: state.theme,
+        durations: state.durations,
+        dailyGoalMinutes: state.dailyGoalMinutes,
+        dailyMinutes: state.dailyMinutes,
+        completedSessions: state.completedSessions,
+        pinnedTodoId: state.pinnedTodoId,
+        soundVolume: state.soundVolume,
+        scratchpad: state.scratchpad,
+        creatorDismissed: state.creatorDismissed,
+        nextTodoId: state.nextTodoId,
+        todos: state.todos,
+        nextCardId: state.nextCardId,
+        cards: state.cards
+      };
+      try {
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'cadence-backup.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded as cadence-backup.json');
+      } catch (err) {
+        showToast('Could not export backup in this browser.');
+      }
+    }
+
+    function importBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const clean = sanitizeData(parsed);
+          stopInterval();
+          state.theme = clean.theme;
+          state.durations = clean.durations;
+          state.dailyGoalMinutes = clean.dailyGoalMinutes;
+          state.dailyMinutes = clean.dailyMinutes;
+          state.secondsLeft = clean.durations[state.mode] * 60;
+          state.completedSessions = clean.completedSessions;
+          state.pinnedTodoId = clean.pinnedTodoId;
+          state.soundVolume = clean.soundVolume;
+          state.scratchpad = clean.scratchpad;
+          state.creatorDismissed = clean.creatorDismissed;
+          state.nextTodoId = clean.nextTodoId;
+          state.todos = clean.todos;
+          state.nextCardId = clean.nextCardId;
+          state.cards = clean.cards;
+          state.currentCardId = clean.cards[0] ? clean.cards[0].id : null;
+          state.isCardFlipped = false;
+          applyAmbientVolume();
+          persistState();
+          render();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup file. Please choose a valid Cadence JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      stopInterval();
+      setSoundscape('off');
+      hideBanner();
+      hideDurationError();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Ignore
+      }
+      const fresh = getDefaultData();
+      state.durations = fresh.durations;
+      state.dailyGoalMinutes = fresh.dailyGoalMinutes;
+      state.dailyMinutes = fresh.dailyMinutes;
+      state.secondsLeft = fresh.durations.focus * 60;
+      state.mode = 'focus';
+      state.completedSessions = 0;
+      state.pinnedTodoId = null;
+      state.soundVolume = fresh.soundVolume;
+      state.scratchpad = '';
+      state.todos = fresh.todos;
+      state.nextTodoId = fresh.nextTodoId;
+      state.todoFilter = 'all';
+      state.deckFilter = 'all';
+      state.cards = fresh.cards;
+      state.nextCardId = fresh.nextCardId;
+      state.currentCardId = fresh.cards[0] ? fresh.cards[0].id : null;
+      state.isCardFlipped = false;
+
+      resetConfirmBar.classList.add('hidden');
+      resetDataBtn.classList.remove('hidden');
+      applyAmbientVolume();
+      persistState();
+      render();
+      showToast('Workspace reset to default starter data.');
+    }
+
+    // 10. DRIFT-FREE TIMER ACTIONS
+    function stopInterval() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.endTimestamp = null;
+      state.isRunning = false;
+    }
+
+    function hideBanner() {
+      statusBanner.classList.add('hidden');
+      statusBanner.textContent = '';
+    }
+
+    function showBanner(message) {
+      statusBanner.textContent = message;
+      statusBanner.classList.remove('hidden');
+    }
+
+    function hideDurationError() {
+      durationError.classList.add('hidden');
+      durationError.textContent = '';
+    }
+
+    function setModeDuration(minutes) {
+      const parsed = Math.round(Number(minutes));
+      if (!Number.isFinite(parsed) || parsed < 1 || parsed > 180) {
+        durationError.textContent = 'Please enter a number between 1 and 180 minutes.';
+        durationError.classList.remove('hidden');
+        return;
+      }
+      hideDurationError();
+      hideBanner();
+      stopInterval();
+      state.durations[state.mode] = parsed;
+      state.secondsLeft = parsed * 60;
+      customMinutesInput.value = String(parsed);
+      persistState();
+      render();
+    }
+
+    function handleTimerComplete() {
+      state.secondsLeft = 0;
+      stopInterval();
+      playChime();
+      if (state.mode === 'focus') {
+        state.completedSessions += 1;
+        const todayKey = getDateKey();
+        state.dailyMinutes[todayKey] = (state.dailyMinutes[todayKey] || 0) + state.durations.focus;
+        persistState();
+        const pinned = state.todos.find((t) => t.id === state.pinnedTodoId && !t.done);
+        showBanner(
+          pinned
+            ? `Focus session complete (+${state.durations.focus}m)! Check off "${pinned.text}" above or take a break.`
+            : `Focus session complete (+${state.durations.focus}m logged)! Take a quick break.`
+        );
+      } else {
+        showBanner('Break is over! Ready for your next focus session?');
+      }
+      render();
+    }
+
+    function toggleTimer() {
+      hideBanner();
+      hideDurationError();
+
+      if (state.isRunning) {
+        if (state.endTimestamp !== null) {
+          state.secondsLeft = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+        }
+        stopInterval();
+        render();
+        return;
+      }
+
+      if (state.secondsLeft <= 0) {
+        state.secondsLeft = state.durations[state.mode] * 60;
+      }
+
+      stopInterval();
+      state.isRunning = true;
+      state.endTimestamp = Date.now() + state.secondsLeft * 1000;
+
+      state.timerId = setInterval(() => {
+        const remaining = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+        if (remaining !== state.secondsLeft) {
+          state.secondsLeft = remaining;
+          if (remaining <= 0) {
+            handleTimerComplete();
+          } else {
+            updateTimerTickUI();
+          }
+        }
+      }, 250);
+
+      render();
+    }
+
+    function resetTimer() {
+      stopInterval();
+      hideBanner();
+      hideDurationError();
+      state.secondsLeft = state.durations[state.mode] * 60;
+      render();
+    }
+
+    function switchMode(nextMode) {
+      if (state.mode === nextMode) return;
+      stopInterval();
+      hideBanner();
+      hideDurationError();
+      state.mode = nextMode;
+      state.secondsLeft = state.durations[nextMode] * 60;
+      customMinutesInput.value = String(state.durations[nextMode]);
+      render();
+    }
+
+    // 11. TO-DO & PIN ACTIONS
+    function togglePinTodo(id) {
+      state.pinnedTodoId = state.pinnedTodoId === id ? null : id;
+      persistState();
+      render();
+    }
+
+    function addTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      state.todos.unshift({
+        id: state.nextTodoId++,
+        text: trimmed,
+        done: false
+      });
+      todoInput.value = '';
+      persistState();
+      render();
+    }
+
+    function toggleTodo(id) {
+      state.todos = state.todos.map((todo) =>
+        todo.id === id ? { ...todo, done: !todo.done } : todo
+      );
+      persistState();
+      render();
+    }
+
+    function deleteTodo(id) {
+      state.todos = state.todos.filter((todo) => todo.id !== id);
+      if (state.pinnedTodoId === id) {
+        state.pinnedTodoId = null;
+      }
+      persistState();
+      render();
+    }
+
+    function setTodoFilter(filter) {
+      state.todoFilter = filter;
+      render();
+    }
+
+    function clearCompletedTodos() {
+      const removedIds = new Set(state.todos.filter((t) => t.done).map((t) => t.id));
+      state.todos = state.todos.filter((todo) => !todo.done);
+      if (removedIds.has(state.pinnedTodoId)) {
+        state.pinnedTodoId = null;
+      }
+      persistState();
+      render();
+    }
+
+    // 12. FLASHCARD ACTIONS
+    function flipCard() {
+      if (getVisibleDeck().length === 0) return;
+      state.isCardFlipped = !state.isCardFlipped;
+      render();
+    }
+
+    function goToCard(step) {
+      const deck = getVisibleDeck();
+      if (deck.length === 0) return;
+      const idx = Math.max(0, deck.findIndex((c) => c.id === state.currentCardId));
+      const nextIdx = (idx + step + deck.length) % deck.length;
+      state.currentCardId = deck[nextIdx].id;
+      state.isCardFlipped = false;
+      render();
+    }
+
+    function markCurrentCard(mastered) {
+      const deck = getVisibleDeck();
+      if (deck.length === 0) return;
+      const idx = Math.max(0, deck.findIndex((c) => c.id === state.currentCardId));
+      const targetId = deck[idx].id;
+
+      state.cards = state.cards.map((c) => (c.id === targetId ? { ...c, mastered } : c));
+      state.isCardFlipped = false;
+
+      const updatedDeck = getVisibleDeck();
+      if (updatedDeck.length > 0) {
+        const nextIdx = mastered && state.deckFilter === 'learning'
+          ? idx % updatedDeck.length
+          : (idx + 1) % updatedDeck.length;
+        state.currentCardId = updatedDeck[nextIdx].id;
+      } else {
+        state.currentCardId = null;
+      }
+
+      persistState();
+      render();
+    }
+
+    function toggleDeckFilter() {
+      state.deckFilter = state.deckFilter === 'all' ? 'learning' : 'all';
+      state.isCardFlipped = false;
+      const deck = getVisibleDeck();
+      state.currentCardId = deck[0] ? deck[0].id : null;
+      render();
+    }
+
+    function shuffleCards() {
+      if (state.cards.length < 2) return;
+      const copy = [...state.cards];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      state.cards = copy;
+      const deck = getVisibleDeck();
+      state.currentCardId = deck[0] ? deck[0].id : null;
+      state.isCardFlipped = false;
+      persistState();
+      render();
+    }
+
+    function deleteCurrentCard() {
+      const deck = getVisibleDeck();
+      if (deck.length === 0) return;
+      const idx = Math.max(0, deck.findIndex((c) => c.id === state.currentCardId));
+      const removeId = deck[idx].id;
+
+      state.cards = state.cards.filter((c) => c.id !== removeId);
+      const updatedDeck = getVisibleDeck();
+      if (updatedDeck.length > 0) {
+        state.currentCardId = updatedDeck[Math.min(idx, updatedDeck.length - 1)].id;
+      } else {
+        state.currentCardId = null;
+      }
+      state.isCardFlipped = false;
+      persistState();
+      render();
+    }
+
+    function addCard(front, back) {
+      const cleanFront = front.trim();
+      const cleanBack = back.trim();
+      if (!cleanFront || !cleanBack) {
+        cardError.textContent = 'Please fill in both the question and the answer.';
+        cardError.classList.remove('hidden');
+        return;
+      }
+      cardError.classList.add('hidden');
+      cardError.textContent = '';
+
+      const newCard = {
+        id: state.nextCardId++,
+        front: cleanFront,
+        back: cleanBack,
+        mastered: false
+      };
+      state.cards.push(newCard);
+      state.currentCardId = newCard.id;
+      state.isCardFlipped = false;
+      cardFrontInput.value = '';
+      cardBackInput.value = '';
+      persistState();
+      render();
+    }
+
+    // 13. NOTES ACTIONS
+    function convertNoteToFlashcard() {
+      const start = scratchpadTextarea.selectionStart;
+      const end = scratchpadTextarea.selectionEnd;
+      const selected = scratchpadTextarea.value.slice(start, end).trim();
+      const sourceText = selected || state.scratchpad.trim();
+
+      if (!sourceText) {
+        showToast('Write or highlight a note first to turn it into a flashcard.');
+        return;
+      }
+
+      let front = '';
+      let back = '';
+      if (sourceText.includes('::')) {
+        const parts = sourceText.split('::');
+        front = parts[0].trim();
+        back = parts.slice(1).join('::').trim();
+        if (!front || !back) {
+          showToast('Add text on both sides of "::" (e.g., Question :: Answer).');
+          return;
+        }
+      } else {
+        const lines = sourceText.split('\n').map((l) => l.trim()).filter(Boolean);
+        front = lines[0] || 'Study Note';
+        back = lines.length > 1 ? lines.slice(1).join(' ') : lines[0];
+      }
+
+      const newCard = {
+        id: state.nextCardId++,
+        front: front.slice(0, 160),
+        back: back.slice(0, 240),
+        mastered: false
+      };
+      state.cards.push(newCard);
+      state.currentCardId = newCard.id;
+      state.isCardFlipped = false;
+      state.activeTab = 'cards';
+      persistState();
+      render();
+      showToast('Created flashcard from your note!');
+    }
+
+    // 14. EVENT LISTENERS & PWA HOOKS
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    installAppBtn.addEventListener('click', handleInstallClick);
+    closeInstallModalBtn.addEventListener('click', closeAllModals);
+    installModalDoneBtn.addEventListener('click', closeAllModals);
+    installModal.addEventListener('click', (e) => { if (e.target === installModal) closeAllModals(); });
+
+    openCreatorBtn.addEventListener('click', openCreatorModal);
+    closeCreatorModalBtn.addEventListener('click', dismissCreatorPopup);
+    dismissCreatorBtn.addEventListener('click', dismissCreatorPopup);
+    copyHandleBtn.addEventListener('click', () => copyTextSafe('@vanshbansal_08'));
+    creatorModal.addEventListener('click', (e) => { if (e.target === creatorModal) dismissCreatorPopup(); });
+
+    openPrivacyBtn.addEventListener('click', () => openLegalModal('privacy'));
+    openCookiesBtn.addEventListener('click', () => openLegalModal('cookies'));
+    openTermsBtn.addEventListener('click', () => openLegalModal('terms'));
+    legalTabPrivacy.addEventListener('click', () => openLegalModal('privacy'));
+    legalTabCookies.addEventListener('click', () => openLegalModal('cookies'));
+    legalTabTerms.addEventListener('click', () => openLegalModal('terms'));
+    closeLegalModalBtn.addEventListener('click', closeAllModals);
+    legalModalCloseFooterBtn.addEventListener('click', closeAllModals);
+    legalModal.addEventListener('click', (e) => { if (e.target === legalModal) closeAllModals(); });
+
+    themeToggleBtn.addEventListener('click', toggleTheme);
+
+    navTimerBtn.addEventListener('click', () => { state.activeTab = 'timer'; render(); });
+    navTodoBtn.addEventListener('click', () => { state.activeTab = 'todo'; render(); });
+    navCardsBtn.addEventListener('click', () => { state.activeTab = 'cards'; render(); });
+    navNotesBtn.addEventListener('click', () => { state.activeTab = 'notes'; render(); });
+    navStatsBtn.addEventListener('click', () => { state.activeTab = 'stats'; render(); });
+
+    startPauseBtn.addEventListener('click', toggleTimer);
+    resetBtn.addEventListener('click', resetTimer);
+    focusModeBtn.addEventListener('click', () => switchMode('focus'));
+    breakModeBtn.addEventListener('click', () => switchMode('break'));
+
+    customDurationForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      setModeDuration(customMinutesInput.value);
+    });
+
+    pinTaskSelect.addEventListener('change', (e) => {
+      const val = Number(e.target.value);
+      if (val) {
+        state.pinnedTodoId = val;
+        persistState();
+        render();
+      }
+    });
+    pinnedTaskCheckbox.addEventListener('change', () => {
+      if (state.pinnedTodoId !== null) toggleTodo(state.pinnedTodoId);
+    });
+    unpinTaskBtn.addEventListener('click', () => {
+      state.pinnedTodoId = null;
+      persistState();
+      render();
+    });
+
+    soundOffBtn.addEventListener('click', () => setSoundscape('off'));
+    soundBrownBtn.addEventListener('click', () => setSoundscape('brown'));
+    soundRainBtn.addEventListener('click', () => setSoundscape('rain'));
+    soundDroneBtn.addEventListener('click', () => setSoundscape('drone'));
+    soundVolumeSlider.addEventListener('input', (e) => {
+      state.soundVolume = Number(e.target.value);
+      applyAmbientVolume();
+      persistState();
+    });
+
+    todoForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      addTodo(todoInput.value);
+    });
+
+    filterAllBtn.addEventListener('click', () => setTodoFilter('all'));
+    filterActiveBtn.addEventListener('click', () => setTodoFilter('active'));
+    filterDoneBtn.addEventListener('click', () => setTodoFilter('done'));
+    clearCompletedBtn.addEventListener('click', clearCompletedTodos);
+
+    flashcardClickable.addEventListener('click', flipCard);
+    flashcardClickable.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        flipCard();
+      }
+    });
+    flipCardBtn.addEventListener('click', flipCard);
+    prevCardBtn.addEventListener('click', () => goToCard(-1));
+    nextCardBtn.addEventListener('click', () => goToCard(1));
+    markLearningBtn.addEventListener('click', () => markCurrentCard(false));
+    markMasteredBtn.addEventListener('click', () => markCurrentCard(true));
+    deckFilterBtn.addEventListener('click', toggleDeckFilter);
+    shuffleCardsBtn.addEventListener('click', shuffleCards);
+    deleteCardBtn.addEventListener('click', deleteCurrentCard);
+
+    cardForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      addCard(cardFrontInput.value, cardBackInput.value);
+    });
+
+    scratchpadTextarea.addEventListener('input', (e) => {
+      state.scratchpad = e.target.value;
+      persistState();
+      renderNotes();
+    });
+    clearNotesBtn.addEventListener('click', () => {
+      state.scratchpad = '';
+      scratchpadTextarea.value = '';
+      persistState();
+      renderNotes();
+    });
+    noteToCardBtn.addEventListener('click', convertNoteToFlashcard);
+
+    exportDataBtn.addEventListener('click', exportBackup);
+    importDataBtn.addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      importBackupFile(file);
+      importFileInput.value = '';
+    });
+
+    resetDataBtn.addEventListener('click', () => {
+      resetDataBtn.classList.add('hidden');
+      resetConfirmBar.classList.remove('hidden');
+    });
+    cancelResetBtn.addEventListener('click', () => {
+      resetConfirmBar.classList.add('hidden');
+      resetDataBtn.classList.remove('hidden');
+    });
+    confirmResetBtn.addEventListener('click', resetAllData);
+
+    // Global Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllModals();
+        return;
+      }
+
+      // Skip shortcuts if any modal is open
+      const anyModalOpen = !installModal.classList.contains('hidden') ||
+        !creatorModal.classList.contains('hidden') ||
+        !legalModal.classList.contains('hidden');
+      if (anyModalOpen) return;
+
+      const activeEl = document.activeElement;
+      const tag = activeEl && activeEl.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === '1') {
+        state.activeTab = 'timer';
+        render();
+      } else if (e.key === '2') {
+        state.activeTab = 'todo';
+        render();
+      } else if (e.key === '3') {
+        state.activeTab = 'cards';
+        render();
+      } else if (e.key === '4') {
+        state.activeTab = 'notes';
+        render();
+      } else if (e.key === '5') {
+        state.activeTab = 'stats';
+        render();
+      } else if (e.key === ' ') {
+        if (activeEl && activeEl.closest('button, a, [role="button"]')) return;
+        if (state.activeTab === 'timer') {
+          e.preventDefault();
+          toggleTimer();
+        } else if (state.activeTab === 'cards') {
+          e.preventDefault();
+          flipCard();
+        }
+      } else if (state.activeTab === 'cards' && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToCard(-1);
+      } else if (state.activeTab === 'cards' && e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToCard(1);
+      }
+    });
+
+    // Gentle one-time Follow Creator & Curator popup for first-time visitors
+    if (!state.creatorDismissed) {
+      setTimeout(() => {
+        const anyModalOpen = !installModal.classList.contains('hidden') ||
+          !legalModal.classList.contains('hidden');
+        if (!anyModalOpen && !state.creatorDismissed) {
+          openCreatorModal();
+        }
+      }, 8000);
+    }
+
+    // Initial paint
+    render();
+  </script>
+</body>
+</html>
