@@ -73,8 +73,8 @@
     }
   </style>
 </head>
-<body class="min-h-screen ambient-bg bg-[#F3F5F7] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col items-center justify-center p-2.5 sm:p-5">
-  <main class="w-full max-w-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl sm:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] border border-white/80 dark:border-zinc-800/90 overflow-hidden flex flex-col transition-colors duration-300">
+<body class="min-h-[100dvh] ambient-bg bg-[#F3F5F7] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col items-center sm:justify-center p-0 sm:p-5">
+  <main class="w-full max-w-xl min-h-[100dvh] sm:min-h-[700px] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-none sm:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] border-0 sm:border border-white/80 dark:border-zinc-800/90 overflow-hidden flex flex-col transition-colors duration-300">
     <!-- Elevated Brand Header (responsive, never clips tagline on mobile) -->
     <header class="px-4 sm:px-7 py-3.5 sm:py-4 bg-gradient-to-b from-teal-50/50 via-white/40 to-transparent dark:from-teal-950/25 dark:via-zinc-900/40 dark:to-transparent border-b border-zinc-100/90 dark:border-zinc-800/80 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
@@ -157,7 +157,7 @@
     ></div>
 
     <!-- Main Workspace Content -->
-    <div class="px-4 sm:px-7 py-4 sm:py-5 flex-1">
+    <div class="px-4 sm:px-7 py-4 sm:py-5 flex-1 flex flex-col">
       <!-- VIEW 1: STUDY TIMER -->
       <section id="timer-section" aria-label="Study Timer">
         <!-- Mode Switcher (Focus vs Break) -->
@@ -344,7 +344,7 @@
       </section>
 
       <!-- VIEW 2: SIMPLE TO-DO LIST -->
-      <section id="todo-section" class="hidden" aria-label="To-Do List">
+      <section id="todo-section" class="hidden flex-1 flex flex-col" aria-label="To-Do List">
         <form id="todo-form" class="flex items-center gap-2 mb-5">
           <label for="todo-input" class="sr-only">Add a study task</label>
           <input
@@ -352,7 +352,7 @@
             type="text"
             maxlength="120"
             placeholder="Add a study task (e.g., Read Chapter 4)..."
-            class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+            class="flex-1 min-w-0 px-3.5 py-2.5 text-base sm:text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
           />
           <button
             id="add-todo-btn"
@@ -396,7 +396,7 @@
           </button>
         </div>
 
-        <ul id="todo-list" class="space-y-2 mb-4"></ul>
+        <ul id="todo-list" class="space-y-2 mb-4 flex-1"></ul>
 
         <div
           id="todo-empty"
@@ -547,7 +547,7 @@
                 type="text"
                 maxlength="160"
                 placeholder="Front: Question or term..."
-                class="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+                class="w-full px-3.5 py-2 text-base sm:text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
               />
             </div>
             <div>
@@ -557,7 +557,7 @@
                 type="text"
                 maxlength="240"
                 placeholder="Back: Answer or definition..."
-                class="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+                class="w-full px-3.5 py-2 text-base sm:text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
               />
             </div>
             <div class="flex items-center justify-between gap-2">
@@ -575,7 +575,7 @@
       </section>
 
       <!-- VIEW 4: QUICK STUDY SCRATCHPAD -->
-      <section id="notes-section" class="hidden" aria-label="Study Scratchpad">
+      <section id="notes-section" class="hidden flex-1 flex flex-col" aria-label="Study Scratchpad">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -593,7 +593,7 @@
           id="scratchpad-textarea"
           rows="8"
           placeholder="Write quick notes, formulas, or key takeaways here...&#10;&#10;Tip: Use 'Question :: Answer' on a line or highlight text to turn it into a flashcard."
-          class="w-full p-4 text-sm leading-relaxed rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 resize-y mb-4"
+          class="w-full flex-1 min-h-[280px] p-4 text-base sm:text-sm leading-relaxed rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 resize-none mb-4"
         ></textarea>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
