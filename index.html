@@ -2,11 +2,14 @@
 <html lang="en" class="antialiased">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cadence" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Cadence — Focus, Tasks, Flashcards, Notes &amp; Stats</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -70,25 +73,25 @@
     }
   </style>
 </head>
-<body class="min-h-screen ambient-bg bg-[#F3F5F7] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col items-center justify-center p-3 sm:p-5">
-  <main class="w-full max-w-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] border border-white/80 dark:border-zinc-800/90 overflow-hidden flex flex-col transition-colors duration-300">
-    <!-- Elevated Brand Header -->
-    <header class="px-5 sm:px-7 py-4 bg-gradient-to-b from-teal-50/50 via-white/40 to-transparent dark:from-teal-950/25 dark:via-zinc-900/40 dark:to-transparent border-b border-zinc-100/90 dark:border-zinc-800/80 flex items-center justify-between gap-2.5">
-      <div class="flex items-center gap-3 min-w-0">
+<body class="min-h-screen ambient-bg bg-[#F3F5F7] dark:bg-[#09090B] text-zinc-900 dark:text-zinc-100 transition-colors duration-300 flex flex-col items-center justify-center p-2.5 sm:p-5">
+  <main class="w-full max-w-xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xl rounded-2xl sm:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] border border-white/80 dark:border-zinc-800/90 overflow-hidden flex flex-col transition-colors duration-300">
+    <!-- Elevated Brand Header (responsive, never clips tagline on mobile) -->
+    <header class="px-4 sm:px-7 py-3.5 sm:py-4 bg-gradient-to-b from-teal-50/50 via-white/40 to-transparent dark:from-teal-950/25 dark:via-zinc-900/40 dark:to-transparent border-b border-zinc-100/90 dark:border-zinc-800/80 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
         <!-- Prominent Custom Cadence Emblem -->
-        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-900 dark:from-teal-400 dark:via-teal-500 dark:to-teal-700 text-white dark:text-zinc-950 flex items-center justify-center shadow-lg shadow-teal-700/25 dark:shadow-teal-500/20 ring-1 ring-white/25 shrink-0" aria-hidden="true">
-          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+        <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-900 dark:from-teal-400 dark:via-teal-500 dark:to-teal-700 text-white dark:text-zinc-950 flex items-center justify-center shadow-lg shadow-teal-700/25 dark:shadow-teal-500/20 ring-1 ring-white/25 shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="2.2" stroke-dasharray="44 16" stroke-linecap="round" />
             <circle cx="14" cy="14" r="3.2" fill="currentColor" />
             <path d="M14 6.5V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
             <circle cx="20.8" cy="8.2" r="1.5" fill="currentColor" opacity="0.85" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <h1 class="font-display text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-none truncate">
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-none">
             Cadence
           </h1>
-          <p class="text-[10px] font-semibold tracking-[0.15em] uppercase text-teal-700/80 dark:text-teal-400/80 mt-1 truncate">
+          <p class="text-[9.5px] sm:text-[10.5px] font-semibold tracking-[0.08em] sm:tracking-[0.14em] uppercase text-teal-700/85 dark:text-teal-400/85 mt-1 whitespace-nowrap">
             Focus · Tasks · Recall
           </p>
         </div>
@@ -98,13 +101,13 @@
         <!-- Live Mini Timer Pill -->
         <span
           id="mini-timer-pill"
-          class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 tabular-nums"
+          class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 tabular-nums"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400 animate-pulse"></span>
           <span id="mini-timer-text">25:00</span>
         </span>
 
-        <!-- Completed Sessions Counter -->
+        <!-- Completed Sessions Counter (shown on sm+ to keep mobile header uncluttered) -->
         <span
           id="session-badge"
           class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100/90 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200/70 dark:border-zinc-700/70"
@@ -116,10 +119,11 @@
         <button
           id="install-app-btn"
           type="button"
+          aria-label="Install Cadence App"
           title="Install Cadence App"
-          class="h-9 px-2.5 rounded-xl border border-teal-200/90 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+          class="h-9 px-2.5 rounded-xl border border-teal-200/90 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/70 text-teal-800 dark:text-teal-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
           </svg>
           <span class="hidden sm:inline">Install</span>
@@ -147,13 +151,13 @@
     <!-- In-Page Notification Toast -->
     <div
       id="app-toast"
-      class="hidden mx-5 sm:mx-7 mt-3 px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800/80 text-teal-900 dark:text-teal-200 text-xs font-medium text-center"
+      class="hidden mx-4 sm:mx-7 mt-3 px-3.5 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-800/80 text-teal-900 dark:text-teal-200 text-xs font-medium text-center"
       role="status"
       aria-live="polite"
     ></div>
 
     <!-- Main Workspace Content -->
-    <div class="px-5 sm:px-7 py-5 flex-1">
+    <div class="px-4 sm:px-7 py-4 sm:py-5 flex-1">
       <!-- VIEW 1: STUDY TIMER -->
       <section id="timer-section" aria-label="Study Timer">
         <!-- Mode Switcher (Focus vs Break) -->
@@ -283,13 +287,13 @@
             <span id="duration-label" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Focus Length
             </span>
-            <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Space to start/pause</span>
+            <span class="text-[11px] text-zinc-400 dark:text-zinc-500 hidden sm:inline">Space to start/pause</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="preset-buttons" class="flex items-center gap-1.5"></div>
 
-            <form id="custom-duration-form" class="flex items-center gap-1.5 ml-auto">
+            <form id="custom-duration-form" class="flex items-center gap-1.5">
               <label for="custom-minutes-input" class="sr-only">Custom minutes</label>
               <input
                 id="custom-minutes-input"
@@ -297,7 +301,7 @@
                 min="1"
                 max="180"
                 value="25"
-                class="w-18 px-2.5 py-1 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 tabular-nums"
+                class="w-16 sm:w-20 px-2.5 py-1 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800 tabular-nums"
                 placeholder="Mins"
               />
               <button
@@ -348,12 +352,12 @@
             type="text"
             maxlength="120"
             placeholder="Add a study task (e.g., Read Chapter 4)..."
-            class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
+            class="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white dark:focus:bg-zinc-800"
           />
           <button
             id="add-todo-btn"
             type="submit"
-            class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-all cursor-pointer"
+            class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 active:scale-[0.99] text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-all cursor-pointer shrink-0"
           >
             Add
           </button>
@@ -466,7 +470,7 @@
                   </span>
                 </div>
                 <p id="card-front-text" class="font-display text-base sm:text-lg font-bold text-zinc-900 dark:text-white text-center my-4 leading-snug"></p>
-                <span class="text-xs text-zinc-400 dark:text-zinc-500 text-center">Click or press Space to reveal answer</span>
+                <span class="text-xs text-zinc-400 dark:text-zinc-500 text-center">Tap card to reveal answer</span>
               </div>
 
               <div class="card-face card-back rounded-2xl border border-teal-200 dark:border-teal-800 bg-gradient-to-br from-teal-50/90 to-emerald-50/60 dark:from-teal-950/70 dark:to-zinc-900 p-5 flex flex-col justify-between shadow-sm">
@@ -500,21 +504,21 @@
             <button
               id="prev-card-btn"
               type="button"
-              class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
+              class="py-2 px-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
             >
               Previous
             </button>
             <button
               id="flip-card-btn"
               type="button"
-              class="py-2 px-3 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-colors cursor-pointer"
+              class="py-2 px-2 rounded-xl bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-zinc-950 font-semibold text-sm shadow-sm transition-colors cursor-pointer"
             >
               Flip Card
             </button>
             <button
               id="next-card-btn"
               type="button"
-              class="py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
+              class="py-2 px-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 font-semibold text-sm transition-colors cursor-pointer"
             >
               Next
             </button>
@@ -533,7 +537,7 @@
             <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Add a New Flashcard
             </h2>
-            <span class="text-xs text-zinc-400 dark:text-zinc-500">← / → to browse</span>
+            <span class="text-xs text-zinc-400 dark:text-zinc-500 hidden sm:inline">← / → to browse</span>
           </div>
           <form id="card-form" class="space-y-2">
             <div>
@@ -613,23 +617,23 @@
 
       <!-- VIEW 5: DAILY STUDY STATS & STREAK -->
       <section id="stats-section" class="hidden" aria-label="Study Stats and Streak">
-        <div class="grid grid-cols-3 gap-3 mb-5">
-          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 to-white dark:from-teal-950/50 dark:to-zinc-900 border border-teal-100 dark:border-teal-900/60">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-teal-700/80 dark:text-teal-400/80">Today</span>
-            <p id="stat-today-mins" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0m</p>
-            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">focused</span>
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5">
+          <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 to-white dark:from-teal-950/50 dark:to-zinc-900 border border-teal-100 dark:border-teal-900/60">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-teal-700/80 dark:text-teal-400/80">Today</span>
+            <p id="stat-today-mins" class="font-display text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0m</p>
+            <span class="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">focused</span>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-white dark:from-amber-950/40 dark:to-zinc-900 border border-amber-100 dark:border-amber-900/50">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-700/80 dark:text-amber-400/80">Streak</span>
-            <p id="stat-streak-days" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0d</p>
-            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">active days</span>
+          <div class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-white dark:from-amber-950/40 dark:to-zinc-900 border border-amber-100 dark:border-amber-900/50">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-amber-700/80 dark:text-amber-400/80">Streak</span>
+            <p id="stat-streak-days" class="font-display text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0d</p>
+            <span class="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">active days</span>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-zinc-50/90 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Done</span>
-            <p id="stat-tasks-done" class="font-display text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0</p>
-            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">tasks checked</span>
+          <div class="p-3 sm:p-3.5 rounded-2xl bg-zinc-50/90 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-800">
+            <span class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Done</span>
+            <p id="stat-tasks-done" class="font-display text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white mt-1 tabular-nums">0</p>
+            <span class="text-[10px] sm:text-[11px] text-zinc-500 dark:text-zinc-400">tasks</span>
           </div>
         </div>
 
@@ -668,8 +672,8 @@
     </div>
 
     <!-- Subtle Data, Legal & Creator Utility Row -->
-    <div class="px-5 sm:px-7 py-2 bg-zinc-50/80 dark:bg-zinc-950/50 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-      <div class="flex items-center gap-2.5 flex-wrap">
+    <div class="px-4 sm:px-7 py-2.5 bg-zinc-50/80 dark:bg-zinc-950/50 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-center sm:justify-between gap-x-3 gap-y-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+      <div class="flex items-center gap-2.5 flex-wrap justify-center">
         <span id="save-status" class="inline-flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400"></span>
           <span>Auto-saved</span>
@@ -727,14 +731,14 @@
 
     <!-- Bottom Mode Navigation Dock (5 Modes) -->
     <nav
-      class="grid grid-cols-5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 px-2 py-1.5 gap-1"
+      class="grid grid-cols-5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-zinc-800 px-1.5 sm:px-2 py-1.5 gap-0.5 sm:gap-1"
       aria-label="App sections"
     >
       <button
         id="nav-timer-btn"
         type="button"
         aria-selected="true"
-        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        class="relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="13" r="8" />
@@ -747,7 +751,7 @@
         id="nav-todo-btn"
         type="button"
         aria-selected="false"
-        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        class="relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
       >
         <div class="relative">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -755,7 +759,7 @@
           </svg>
           <span
             id="todo-count-badge"
-            class="absolute -top-1.5 -right-3 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold bg-teal-700 dark:bg-teal-500 text-white dark:text-zinc-950"
+            class="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold bg-teal-700 dark:bg-teal-500 text-white dark:text-zinc-950"
           >
             2
           </span>
@@ -767,7 +771,7 @@
         id="nav-cards-btn"
         type="button"
         aria-selected="false"
-        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        class="relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
       >
         <div class="relative">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -776,7 +780,7 @@
           </svg>
           <span
             id="cards-count-badge"
-            class="absolute -top-1.5 -right-3 inline-flex items-center justify-center min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
+            class="absolute -top-1.5 -right-2.5 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-bold bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200"
           >
             3
           </span>
@@ -788,7 +792,7 @@
         id="nav-notes-btn"
         type="button"
         aria-selected="false"
-        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        class="relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -800,7 +804,7 @@
         id="nav-stats-btn"
         type="button"
         aria-selected="false"
-        class="relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
+        class="relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6" />
@@ -828,7 +832,7 @@
           </div>
           <div>
             <h2 id="install-modal-title" class="font-display text-lg font-bold text-zinc-900 dark:text-white">Install Cadence</h2>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Use Cadence like a standalone app</p>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Install as a standalone app</p>
           </div>
         </div>
         <button id="close-install-modal-btn" type="button" aria-label="Close install dialog" class="w-8 h-8 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-lg cursor-pointer">×</button>
@@ -836,16 +840,16 @@
 
       <div class="space-y-3 text-xs text-zinc-600 dark:text-zinc-300 mb-5">
         <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
-          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Desktop (Chrome / Edge)</p>
-          <p>When opened from your hosted link, click the install icon in the address bar or choose <strong>Install Cadence</strong> from the browser menu.</p>
+          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Android (Chrome)</p>
+          <p>Tap the <strong>⋮ Menu</strong> in Chrome and choose <strong>Install app</strong> (not just shortcut) once your PWA files are hosted on GitHub Pages.</p>
         </div>
         <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
           <p class="font-semibold text-zinc-900 dark:text-white mb-1">iPhone / iPad (Safari)</p>
           <p>Tap the <strong>Share</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.</p>
         </div>
         <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/70 dark:border-zinc-700/70">
-          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Android (Chrome)</p>
-          <p>Tap the <strong>⋮ Menu</strong> in the top-right corner and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+          <p class="font-semibold text-zinc-900 dark:text-white mb-1">Desktop (Chrome / Edge)</p>
+          <p>Click the install icon in the address bar or choose <strong>Install Cadence</strong> from the browser menu.</p>
         </div>
       </div>
 
@@ -935,16 +939,13 @@
         <button id="close-legal-modal-btn" type="button" aria-label="Close legal policies" class="w-8 h-8 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-center text-lg cursor-pointer">×</button>
       </div>
 
-      <!-- Policy Tabs -->
       <div class="px-6 pt-3 pb-2 flex items-center gap-1.5 border-b border-zinc-100 dark:border-zinc-800/80" role="tablist">
         <button id="legal-tab-privacy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 cursor-pointer">Privacy Policy</button>
         <button id="legal-tab-cookies" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">Cookie Policy</button>
         <button id="legal-tab-terms" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer">Terms &amp; Conditions</button>
       </div>
 
-      <!-- Scrollable Policy Body -->
       <div class="px-6 py-4 overflow-y-auto text-xs leading-relaxed text-zinc-600 dark:text-zinc-300 space-y-3">
-        <!-- Privacy Policy -->
         <div id="legal-panel-privacy" class="space-y-3">
           <p><strong>1. Local-First Privacy:</strong> Cadence runs entirely in your web browser. We do not require accounts, logins, or personal details, and we do not collect, transmit, or sell your tasks, flashcards, notes, or study statistics to any server.</p>
           <p><strong>2. Data Stored on Your Device:</strong> Your preferences (theme, timer lengths, daily goals) and study items (tasks, flashcards, scratchpad notes, and session history) are stored exclusively in your browser's local storage (<code>localStorage</code>) on your own device.</p>
@@ -952,14 +953,12 @@
           <p><strong>4. Your Control &amp; Deletion:</strong> You can export a copy of your data anytime via <strong>Export</strong> or permanently erase all locally saved data using <strong>Reset</strong> or by clearing your browser's site data.</p>
         </div>
 
-        <!-- Cookie Policy -->
         <div id="legal-panel-cookies" class="hidden space-y-3">
           <p><strong>1. No Advertising or Tracking Cookies:</strong> Cadence does not set third-party advertising, cross-site tracking, or behavioral analytics cookies.</p>
           <p><strong>2. Essential Local Storage:</strong> Instead of traditional cookies, Cadence uses your browser's built-in <code>localStorage</code> strictly for essential app functionality—remembering your Light/Dark mode choice, custom timer settings, tasks, flashcards, notes, daily streak, and whether you dismissed the creator popup.</p>
           <p><strong>3. Managing Storage:</strong> You can clear Cadence's stored data at any time by clicking <strong>Reset</strong> in the app footer or through your browser's privacy and site-data settings.</p>
         </div>
 
-        <!-- Terms & Conditions -->
         <div id="legal-panel-terms" class="hidden space-y-3">
           <p><strong>1. Acceptance of Terms:</strong> By accessing or using Cadence, you agree to these Terms and Conditions. Cadence is provided as a free personal study and productivity utility.</p>
           <p><strong>2. "As-Is" Service &amp; Backups:</strong> Cadence is provided on an "as-is" and "as-available" basis without warranties of any kind. Because data is saved locally in your browser, clearing browser storage or switching devices may remove local data. You are responsible for keeping periodic backups using the built-in <strong>Export</strong> feature.</p>
@@ -978,29 +977,14 @@
   </div>
 
   <script>
-    // 0. DYNAMIC PWA MANIFEST (enables browser installability when hosted on HTTPS)
-    (function setupManifest() {
-      try {
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f766e"/><circle cx="64" cy="64" r="38" fill="none" stroke="#ffffff" stroke-width="9" stroke-dasharray="176 64" stroke-linecap="round"/><circle cx="64" cy="64" r="13" fill="#ffffff"/><path d="M64 32V42" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>`;
-        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-        const manifest = {
-          name: 'Cadence — Focus, Tasks & Flashcards',
-          short_name: 'Cadence',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#F3F5F7',
-          theme_color: '#0f766e',
-          icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (err) {
-        // Manifest injection is optional in restricted previews
-      }
-    })();
+    // 0. REGISTER SERVICE WORKER FOR TRUE STANDALONE PWA INSTALL (when hosted over HTTPS)
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {
+          // Ignore in preview environments where sw.js is not present
+        });
+      });
+    }
 
     // 1. STORAGE & DEFAULT DATA
     const STORAGE_KEY = 'cadence_study_v8_data';
@@ -1423,7 +1407,7 @@
       }
     }
 
-    // 5. MODAL HELPERS (INSTALL, CREATOR, LEGAL)
+    // 5. MODAL HELPERS
     function closeAllModals() {
       installModal.classList.add('hidden');
       creatorModal.classList.add('hidden');
@@ -1634,8 +1618,8 @@
         section.classList.toggle('hidden', !active);
         btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'relative py-1.5 px-1 rounded-2xl text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5'
-          : 'relative py-1.5 px-1 rounded-2xl text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5';
+          ? 'relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-semibold transition-all bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 cursor-pointer flex flex-col items-center justify-center gap-0.5'
+          : 'relative py-1.5 px-1 rounded-2xl text-[10px] sm:text-[11px] font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-white cursor-pointer flex flex-col items-center justify-center gap-0.5';
       });
 
       const showMiniPill = state.isRunning && state.activeTab !== 'timer';
@@ -2607,7 +2591,6 @@
         return;
       }
 
-      // Skip shortcuts if any modal is open
       const anyModalOpen = !installModal.classList.contains('hidden') ||
         !creatorModal.classList.contains('hidden') ||
         !legalModal.classList.contains('hidden');

@@ -1,0 +1,25 @@
+{
+  "name": "Cadence \u2014 Focus, Tasks & Flashcards",
+  "short_name": "Cadence",
+  "description": "Personal study workspace with focus timer, to-do list, flashcards, scratchpad, and daily stats.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F3F5F7",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
